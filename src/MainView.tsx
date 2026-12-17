@@ -42,7 +42,7 @@ export function MainView({
 
 const styles = StyleSheet.create({
   mainContainer: {
-    padding: 50,
+    padding: 40,
     flex: 1,
   },
 });

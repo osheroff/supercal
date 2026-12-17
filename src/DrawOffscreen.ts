@@ -7,14 +7,13 @@ import { log } from './util';
 const fontFamily = 'Helvetica';
 const s = {
   dayOfWeek: {
-    fontFamily,
+    fontFamily: 'Times',
     fontSize: 20,
     color: '#999999',
   },
   dateHeader: {
-    fontFamily,
-    fontSize: 36,
-    fontWeight: 600,
+    fontFamily: 'Times',
+    fontSize: 32,
     marginTop: 15,
     marginBottom: 8,
     color: '#000000',
@@ -175,7 +174,7 @@ export default function drawOffscreen(
       }
 
       if (index < day.length - 1) {
-        paint.setColor(Skia.Color('#999999'));
+        paint.setColor(Skia.Color('#cccccc'));
         canvas.drawLine(0, bumpY(30), width, bumpY(0), paint);
       }
     });

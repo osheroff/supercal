@@ -1,45 +1,38 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 
 import { Canvas, Image, SkImage, useCanvasSize } from 'react-native-skia';
-import { CalendarStoreContext } from './CalendarStore';
+import { CalendarStoreContext, eventsHash } from './CalendarStore';
 import drawOffscreen, { eventsByDay } from './DrawOffscreen';
 
 export type DayCalendarProps = {
   setEventHash?: (hash: number) => void;
 };
 
-export function NewDayCalendar({
-  setEventHash,
-}: DayCalendarProps): React.JSX.Element {
+export function NewDayCalendar({}: DayCalendarProps): React.JSX.Element {
   const {
     size: { width, height },
     onLayout,
   } = useCanvasSize();
 
-  const { days, refresh } = useContext(CalendarStoreContext);
+  const { days } = useContext(CalendarStoreContext);
   const byDay = useMemo(() => eventsByDay(days ?? [], height), [days, height]);
 
   const [image, setImage] = useState<SkImage>();
+  const [hash, setHash] = useState(0);
 
   useEffect(() => {
     if (width == 0 || height == 0) {
       return;
     }
 
-    let hashString = '';
+    const newHash = eventsHash(byDay);
 
-    byDay.forEach(day => {
-      day.forEach(e => {
-        const toHash = [e.summary, e.end.date, e.startTimestamp];
-        hashString += toHash.map(c => (c ?? '').toString()).join(':');
-      });
-    });
-
-    if (hashString != '') {
+    if (hash != newHash) {
       const image = drawOffscreen(byDay ?? [], width, height);
       setImage(image);
+      setHash(hash);
     }
-  }, [byDay, setEventHash, width, height]);
+  }, [byDay, width, height]);
 
   return (
     <Canvas style={{ flex: 1 }} onLayout={onLayout}>

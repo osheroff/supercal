@@ -9,7 +9,7 @@ import {
 import { Calendar } from './Calendar';
 import type { Event } from './Event';
 import { TokenProps } from './google';
-import { log } from './util';
+import { generateHash, log } from './util';
 
 export async function getStoredCalendars() {
   const json = await AsyncStorage.getItem('sn-calendars.calendarList');
@@ -159,4 +159,21 @@ export function useCalendarStoreState(
   }, [sortedEvents]);
 
   return { refresh, days: eventsByDay, calendarList, setCalendarList };
+}
+
+export function eventsHash(days: CalendarDay[]): number {
+  let hash = 0;
+  let hashString = '';
+
+  days.forEach(day => {
+    day.forEach(e => {
+      const toHash = [e.summary, e.end.date, e.startTimestamp];
+      hashString += toHash.map(c => (c ?? '').toString()).join(':');
+    });
+  });
+
+  if (hashString != '') {
+    hash = generateHash(hashString);
+  }
+  return hash;
 }

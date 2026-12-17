@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { AppState } from '../AppState';
 import CalendarChoice from './CalendarChoice';
 import DeviceAuth from './DeviceAuth';
@@ -17,19 +17,23 @@ export function MainView({
     <>
       <View style={styles.mainContainer}>
         {appState == AppState.NeedsLogin && (
-          <View style={{ flex: 1 }}>
-            <DeviceAuth onLogin={() => setAppState(AppState.ChooseCalendars)} />
-          </View>
+          <DeviceAuth onLogin={() => setAppState(AppState.ChooseCalendars)} />
         )}
         {appState == AppState.ChooseCalendars && (
-          <View style={{ flex: 1 }}>
-            <CalendarChoice close={() => setAppState(AppState.Main)} />
-          </View>
+          <CalendarChoice close={() => setAppState(AppState.Main)} />
         )}
-        {appState == AppState.Main && (
-          <View style={{ flex: 1 }}>
-            <NewDayCalendar />
-          </View>
+        {appState == AppState.Main && <NewDayCalendar />}
+
+        {appState == AppState.Init && (
+          <Text
+            style={{
+              textAlign: 'center',
+              fontSize: 50,
+              alignSelf: 'center',
+              verticalAlign: 'middle',
+            }}>
+            ...
+          </Text>
         )}
       </View>
     </>

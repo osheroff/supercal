@@ -18,10 +18,10 @@ export default function CalendarChoice({
   close,
 }: CalendarChoiceProps): React.JSX.Element {
   const { loggedIn, fetchWithRefresh } = useContext(TokenContext);
-  const { calendarList, setCalendarList } = useContext(CalendarStoreContext);
+  const { calendarList, setCalendarList, refresh } =
+    useContext(CalendarStoreContext);
 
   async function persistCalendarList(list: Calendar[]) {
-    console.log('persisting', list);
     setCalendarList(list);
     await setStoredCalendars(list);
   }

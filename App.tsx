@@ -54,10 +54,14 @@ export function App(): React.JSX.Element {
   }, []);
 
   useEffect(() => {
-    if (tokenState.loggedIn && !calendarStoreState.calendarList) {
+    if (
+      tokenState.loggedIn &&
+      !calendarStoreState.calendarList &&
+      appState != AppState.Init
+    ) {
       setAppState(AppState.ChooseCalendars);
     }
-  }, [calendarStoreState.calendarList, tokenState.loggedIn]);
+  }, [calendarStoreState.calendarList, tokenState.loggedIn, appState]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -78,9 +82,7 @@ export function App(): React.JSX.Element {
             handleClose={handleClose}
             takeSnapshot={() => {}}
           />
-          {appState != AppState.Init && (
-            <MainView appState={appState} setAppState={setAppState} />
-          )}
+          <MainView appState={appState} setAppState={setAppState} />
         </View>
       </CalendarStoreContext>
     </TokenContext>

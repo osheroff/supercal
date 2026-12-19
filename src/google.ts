@@ -53,8 +53,8 @@ const config = {
   scopes: ['https://www.googleapis.com/auth/calendar.readonly'],
 };
 
-export async function fetchToken(refreshToken?: string, deviceCode?: string) {
-  if (!refreshToken && !deviceCode) {
+export async function fetchToken(token?: string, deviceCode?: string) {
+  if (!token && !deviceCode) {
     return {
       isError: true,
       status: -1,
@@ -62,7 +62,7 @@ export async function fetchToken(refreshToken?: string, deviceCode?: string) {
     } as ErrorResponse;
   }
 
-  const grantType = refreshToken
+  const grantType = token
     ? 'refresh_token'
     : 'urn:ietf:params:oauth:grant-type:device_code';
 
@@ -75,8 +75,8 @@ export async function fetchToken(refreshToken?: string, deviceCode?: string) {
   if (deviceCode) {
     body.device_code = deviceCode;
   }
-  if (refreshToken) {
-    body.refresh_token = refreshToken;
+  if (token) {
+    body.refresh_token = token;
   }
 
   const resp = await fetch('https://oauth2.googleapis.com/token', {
@@ -124,9 +124,9 @@ export async function fetchDeviceCode() {
   }
 }
 
-let refreshToken: string | undefined;
-let accessToken: string | undefined;
-let tokenExchange: Promise<TokenResponse | ErrorResponse> | undefined;
+var refreshToken: string | undefined;
+var accessToken: string | undefined;
+var tokenExchange: Promise<TokenResponse | ErrorResponse> | undefined;
 
 type TokenStateProps = {
   loggedIn: boolean;
@@ -138,11 +138,15 @@ export function useTokenState({
   setLoggedIn,
 }: TokenStateProps): TokenProps {
   async function exchangeRefreshToken() {
+    if (refreshToken === undefined) {
+      log('no refreshToken yet, bailing');
+    }
+
     if (tokenExchange === undefined) {
       tokenExchange = fetchToken(refreshToken);
     }
 
-    log(`awaiting refresh token`);
+    log(`awaiting refresh token`, refreshToken);
     const tokenResponse = await tokenExchange;
     tokenExchange = undefined;
 
@@ -151,7 +155,7 @@ export function useTokenState({
       accessToken = tokenResponse.access_token;
       return tokenResponse.access_token;
     } else {
-      log(`error refreshing access token`);
+      log(`error refreshing access token: ${tokenResponse.error}`);
       refreshToken = undefined;
       accessToken = undefined;
       return undefined;

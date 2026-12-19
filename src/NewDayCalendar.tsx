@@ -40,8 +40,6 @@ export function NewDayCalendar({}: DayCalendarProps): React.JSX.Element {
     }
   }, [byDay, width, height]);
 
-  log('hithere', { width, height });
-
   return (
     <View style={{ width: '100%', height: '100%' }} onLayout={onLayout}>
       {uri && <Image source={{ uri }} style={{ width, height }} />}

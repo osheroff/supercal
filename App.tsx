@@ -18,9 +18,9 @@ import { TokenContext, useTokenState } from './src/google';
 import { getPermissions, log } from './src/util';
 
 import { PluginManager } from 'sn-plugin-lib';
+import NativeLockScreenBridge from './specs/NativeLockScreenBridge';
 import Header from './src/Header';
 import MainView from './src/MainView';
-import { StartRefreshLoop } from './src/RefreshLoop';
 
 const REFRESH_INTERVAL_MINUTES = 1;
 
@@ -36,10 +36,6 @@ export function App(): React.JSX.Element {
     // setHideAllUI(true);
     PluginManager.closePluginView();
   };
-
-  useEffect(() => {
-    StartRefreshLoop();
-  }, []);
 
   useEffect(() => {
     const doInit = async () => {
@@ -75,6 +71,7 @@ export function App(): React.JSX.Element {
     }
   }, [calendarStoreState.calendarList, tokenState.loggedIn, appState]);
 
+  /*
   useEffect(() => {
     const timer = setInterval(() => {
       log('attempting refresh...');
@@ -84,6 +81,7 @@ export function App(): React.JSX.Element {
       clearInterval(timer);
     };
   }, [calendarStoreState.refresh]);
+  */
 
   if (hideAllUI) {
     return <></>;
@@ -96,7 +94,9 @@ export function App(): React.JSX.Element {
           <Header
             setAppState={setAppState}
             handleClose={handleClose}
-            takeSnapshot={() => {}}
+            takeSnapshot={() => {
+              NativeLockScreenBridge.startWorker();
+            }}
           />
           <MainView appState={appState} setAppState={setAppState} />
         </View>

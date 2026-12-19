@@ -14,6 +14,8 @@ AppRegistry.registerHeadlessTask('SuperCalRefreshLoop', () =>
   require('./src/RefreshLoop'),
 );
 
+setInterval(() => console.log('i am alive!'), 5000);
+
 PluginManager.init();
 
 PluginManager.registerButton(1, ['NOTE', 'DOC'], {

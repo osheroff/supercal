@@ -1,23 +1,26 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
+import { Image, LayoutChangeEvent, View } from 'react-native';
 
-import { Canvas, Image, SkImage, useCanvasSize } from 'react-native-skia';
 import { CalendarStoreContext, eventsHash } from './CalendarStore';
-import drawOffscreen, { eventsByDay } from './DrawOffscreen';
+import drawOffscreen, { fitEventsToScreen } from './DrawOffscreen';
+import { log } from './util';
 
-export type DayCalendarProps = {
-  setEventHash?: (hash: number) => void;
-};
+export type DayCalendarProps = {};
 
 export function NewDayCalendar({}: DayCalendarProps): React.JSX.Element {
-  const {
-    size: { width, height },
-    onLayout,
-  } = useCanvasSize();
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setSize({ width, height });
+  };
 
   const { days } = useContext(CalendarStoreContext);
-  const byDay = useMemo(() => eventsByDay(days ?? [], height), [days, height]);
+  const byDay = useMemo(
+    () => fitEventsToScreen(days ?? [], height),
+    [days, height],
+  );
 
-  const [image, setImage] = useState<SkImage>();
+  const [uri, setUri] = useState<string | null>(null);
   const [hash, setHash] = useState(0);
 
   useEffect(() => {
@@ -28,17 +31,20 @@ export function NewDayCalendar({}: DayCalendarProps): React.JSX.Element {
     const newHash = eventsHash(byDay);
 
     if (hash != newHash) {
-      const image = drawOffscreen(byDay ?? [], width, height);
-      setImage(image);
+      const i = drawOffscreen(byDay ?? [], width, height);
+      const base64 = i?.encodeToBase64();
+      if (base64) {
+        setUri(`data:image/png;base64,${base64}`);
+      }
       setHash(hash);
     }
   }, [byDay, width, height]);
 
+  log('hithere', { width, height });
+
   return (
-    <Canvas style={{ flex: 1 }} onLayout={onLayout}>
-      {image && (
-        <Image image={image} width={width} height={height} x={0} y={0} />
-      )}
-    </Canvas>
+    <View style={{ width: '100%', height: '100%' }} onLayout={onLayout}>
+      {uri && <Image source={{ uri }} style={{ width, height }} />}
+    </View>
   );
 }

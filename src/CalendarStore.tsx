@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { Calendar } from './Calendar';
 import type { Event } from './Event';
-import { TokenProps } from './google';
+import { FetchFunction, TokenProps } from './google';
 import { generateHash, log } from './util';
 
 export async function getStoredCalendars() {
@@ -88,10 +88,9 @@ function processEventList(events: Event[]) {
   });
 }
 
-async function fetchAllEntries(
+export async function fetchEvents(
   calendars: Calendar[],
-  fetchWithRefresh: any,
-  setEventList: any,
+  fetchWithRefresh: FetchFunction,
 ) {
   if (fetchWithRefresh === undefined) return;
 
@@ -101,8 +100,35 @@ async function fetchAllEntries(
       return await fetchCalendarEntries(c, fetchWithRefresh);
     });
 
-  const eventList = (await Promise.all(promises)).flatMap(e => e);
-  setEventList(processEventList(eventList));
+  const allEvents = await Promise.all(promises);
+  return processEventList(allEvents.flatMap(e => e));
+}
+
+export function groupEventsByDay(eventList: Event[]) {
+  let day: Event[] | undefined = undefined;
+  let days: Event[][] = [];
+
+  const sortedEvents = [...eventList].sort((a, b) => {
+    return (a.startTimestamp ?? -1) - (b.startTimestamp ?? -1);
+  });
+
+  sortedEvents.forEach(e => {
+    if (e.startDate === undefined) return;
+
+    if (day == undefined) {
+      day = [e];
+    } else if (day[0].startDate == e.startDate) {
+      day.push(e);
+    } else {
+      days.push(day);
+      day = [e];
+    }
+  });
+  if (day) days.push(day);
+
+  if (days.length == 0) return [];
+
+  return days;
 }
 
 export function useCalendarStoreState(
@@ -119,44 +145,19 @@ export function useCalendarStoreState(
       fetchWithRefresh,
     });
 
-    if (calendarList && fetchWithRefresh)
-      fetchAllEntries(calendarList, fetchWithRefresh, setEventList);
+    if (calendarList && fetchWithRefresh) {
+      fetchEvents(calendarList, fetchWithRefresh).then(list =>
+        setEventList(list),
+      );
+    }
   }, [fetchWithRefresh, calendarList]);
 
   useEffect(() => refresh(), [calendarList]);
 
-  const sortedEvents = useMemo(() => {
-    if (eventList === undefined) return eventList;
-
-    return [...eventList].sort((a, b) => {
-      return (a.startTimestamp ?? -1) - (b.startTimestamp ?? -1);
-    });
-  }, [eventList]);
-
-  const eventsByDay = useMemo(() => {
-    if (sortedEvents === undefined) return undefined;
-
-    let day: Event[] | undefined = undefined;
-    let days: Event[][] = [];
-
-    sortedEvents.forEach(e => {
-      if (e.startDate === undefined) return;
-
-      if (day == undefined) {
-        day = [e];
-      } else if (day[0].startDate == e.startDate) {
-        day.push(e);
-      } else {
-        days.push(day);
-        day = [e];
-      }
-    });
-    if (day) days.push(day);
-
-    if (days.length == 0) return [];
-
-    return days;
-  }, [sortedEvents]);
+  const eventsByDay = useMemo(
+    () => eventList && groupEventsByDay(eventList),
+    [eventList],
+  );
 
   return { refresh, days: eventsByDay, calendarList, setCalendarList };
 }

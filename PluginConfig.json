@@ -5,7 +5,10 @@
   "versionName": "0.0.1",
   "versionCode": "1",
   "pluginID": "k6zmjfyy8nv8uja3",
-  "pluginKey": "SnCalendarHomescreen",
+  "pluginKey": "sn_calendar_homescreen",
   "jsMainPath": "index",
-  "uses-permissions": ["plugin.permission.INTERNET", "plugin.permission.FILE:WRITE"]
+  "uses-permissions": [
+    "plugin.permission.INTERNET",
+    "plugin.permission.FILE:WRITE"
+  ]
 }

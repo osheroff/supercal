@@ -24,4 +24,8 @@ class LockScreenBridgeModule(reactContext: ReactApplicationContext) : NativeLock
   override fun currentActivity(): String? {
     return getCurrentActivity()?.toString()
   }
+
+  override fun startWorker() {
+    return;
+  }
 }

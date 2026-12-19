@@ -1,5 +1,5 @@
+import { matchFont, SkFont, Skia } from '@shopify/react-native-skia';
 import { format } from 'date-fns';
-import { matchFont, SkFont, Skia } from 'react-native-skia';
 import { CalendarDay } from './CalendarStore';
 import { formatEventLength } from './Event';
 import { log } from './util';
@@ -41,7 +41,7 @@ function calcHeight(f: FontClass): number {
   return f.fontSize + (f.marginTop ?? 0) + (f.marginBottom ?? 0);
 }
 
-export function eventsByDay(days: CalendarDay[], pageHeight: number) {
+export function fitEventsToScreen(days: CalendarDay[], pageHeight: number) {
   if (days === undefined) return days;
 
   const dayHeight = calcHeight(s.dayOfWeek) + calcHeight(s.dateHeader) + 40;
@@ -72,6 +72,8 @@ export default function drawOffscreen(
   width: number,
   height: number,
 ) {
+  log('drawing offscreen', { width, height });
+
   const surface = Skia.Surface.MakeOffscreen(width, height);
   const canvas = surface?.getCanvas();
   if (canvas === undefined) {
@@ -181,5 +183,6 @@ export default function drawOffscreen(
   });
 
   surface?.flush();
-  return surface?.makeImageSnapshot();
+  const img = surface?.makeImageSnapshot();
+  return img;
 }

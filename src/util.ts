@@ -1,4 +1,3 @@
-import DeviceInfo from 'react-native-device-info';
 import { PluginManager } from 'sn-plugin-lib';
 
 export function log(message?: any, ...optionalParams: any[]) {
@@ -6,10 +5,6 @@ export function log(message?: any, ...optionalParams: any[]) {
 }
 
 export async function getPermissions() {
-  if (await DeviceInfo.isEmulator()) {
-    return true;
-  }
-
   const permissions = [
     'plugin.permission.INTERNET',
     'plugin.permission.FILE:WRITE',

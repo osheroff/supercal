@@ -17,21 +17,29 @@ import {
 import { TokenContext, useTokenState } from './src/google';
 import { getPermissions, log } from './src/util';
 
+import { PluginManager } from 'sn-plugin-lib';
 import Header from './src/Header';
 import MainView from './src/MainView';
+import { StartRefreshLoop } from './src/RefreshLoop';
 
 const REFRESH_INTERVAL_MINUTES = 1;
 
 export function App(): React.JSX.Element {
   const [appState, setAppState] = useState(AppState.Init);
   const [hideAllUI, setHideAllUI] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
 
-  const tokenState = useTokenState();
+  const tokenState = useTokenState({ loggedIn, setLoggedIn });
   const calendarStoreState = useCalendarStoreState(tokenState);
 
   const handleClose = () => {
-    setHideAllUI(true);
+    // setHideAllUI(true);
+    PluginManager.closePluginView();
   };
+
+  useEffect(() => {
+    StartRefreshLoop();
+  }, []);
 
   useEffect(() => {
     const doInit = async () => {
@@ -40,7 +48,11 @@ export function App(): React.JSX.Element {
       const storedCalendars = await getStoredCalendars();
       calendarStoreState.setCalendarList(storedCalendars);
 
-      await getPermissions();
+      try {
+        await getPermissions();
+      } catch (err) {
+        log(err);
+      }
 
       if (creds && storedCalendars) {
         setAppState(AppState.Main);
@@ -72,6 +84,10 @@ export function App(): React.JSX.Element {
       clearInterval(timer);
     };
   }, [calendarStoreState.refresh]);
+
+  if (hideAllUI) {
+    return <></>;
+  }
 
   return (
     <TokenContext value={tokenState}>

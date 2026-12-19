@@ -4,6 +4,11 @@ import { log } from './util';
 
 const keychainOptions = { service: 'com.sn_calendar_homescreen' };
 
+export type FetchFunction = (
+  input: string | URL | Request,
+  init: RequestInit,
+) => Promise<Response>;
+
 export type TokenProps = {
   afterLogin: (
     accessToken: string,
@@ -12,10 +17,7 @@ export type TokenProps = {
   ) => void;
   logout: () => void;
   initCredentials: () => Promise<string | undefined>;
-  fetchWithRefresh: (
-    input: string | URL | Request,
-    init: RequestInit,
-  ) => Promise<Response>;
+  fetchWithRefresh: FetchFunction;
   loggedIn: boolean;
 };
 
@@ -42,11 +44,6 @@ export type ErrorResponse = {
   status: number;
   error: string;
 };
-
-export type FetchFunction = (
-  input: string | URL | Request,
-  init: RequestInit,
-) => Promise<Response>;
 
 const GOOGLE_OAUTH_APP_GUID = '234957463934-mlvh9qf06lrnad6taj1g0csuo5u3j7br';
 const config = {
@@ -127,68 +124,70 @@ export async function fetchDeviceCode() {
   }
 }
 
-export function useTokenState(): TokenProps {
-  const refreshToken = useRef<string | undefined>(undefined);
-  const accessToken = useRef<string | undefined>(undefined);
-  const tokenExchange = useRef<
-    Promise<TokenResponse | ErrorResponse> | undefined
-  >(undefined);
-  const [loggedIn, setLoggedIn] = useState(false);
+let refreshToken: string | undefined;
+let accessToken: string | undefined;
+let tokenExchange: Promise<TokenResponse | ErrorResponse> | undefined;
 
+type TokenStateProps = {
+  loggedIn: boolean;
+  setLoggedIn: (l: boolean) => void;
+};
+
+export function useTokenState({
+  loggedIn,
+  setLoggedIn,
+}: TokenStateProps): TokenProps {
   async function exchangeRefreshToken() {
-    if (tokenExchange.current === undefined) {
-      tokenExchange.current = fetchToken(refreshToken.current);
+    if (tokenExchange === undefined) {
+      tokenExchange = fetchToken(refreshToken);
     }
 
     log(`awaiting refresh token`);
-    const tokenResponse = await tokenExchange.current;
-    tokenExchange.current = undefined;
+    const tokenResponse = await tokenExchange;
+    tokenExchange = undefined;
 
     if (!tokenResponse.isError) {
       log(`received access token`);
-      accessToken.current = tokenResponse.access_token;
+      accessToken = tokenResponse.access_token;
       return tokenResponse.access_token;
     } else {
       log(`error refreshing access token`);
-      refreshToken.current = undefined;
-      accessToken.current = undefined;
+      refreshToken = undefined;
+      accessToken = undefined;
       return undefined;
     }
   }
 
-  const fetchWithRefresh = useCallback(
-    async (
-      input: string | URL | Request,
-      init: RequestInit,
-    ): Promise<Response> => {
-      if (refreshToken.current === undefined) {
-        return new Response();
+  async function fetchWithRefresh(
+    input: string | URL | Request,
+    init: RequestInit,
+  ): Promise<Response> {
+    if (refreshToken === undefined) {
+      return new Response();
+    }
+
+    if (accessToken === undefined) {
+      await exchangeRefreshToken();
+    }
+
+    let headers = {
+      ...(init.headers ?? {}),
+      Authorization: `Bearer ${accessToken}`,
+    };
+
+    const resp = await fetch(input, { ...init, headers });
+    log(`fetched ${input}`, resp.status);
+
+    if (resp.status == 401 && refreshToken) {
+      const token = await exchangeRefreshToken();
+
+      if (token !== undefined) {
+        headers['Authorization'] = `Bearer ${token}`;
+        return fetch(input, { ...init, headers });
       }
-
-      if (accessToken.current === undefined) {
-        await exchangeRefreshToken();
-      }
-
-      let headers = {
-        ...(init.headers ?? {}),
-        Authorization: `Bearer ${accessToken.current}`,
-      };
-
-      const resp = await fetch(input, { ...init, headers });
-      log(`fetched ${input}`, resp.status);
-
-      if (resp.status == 401 && refreshToken.current) {
-        const token = await exchangeRefreshToken();
-
-        if (token !== undefined) {
-          headers['Authorization'] = `Bearer ${token}`;
-          return fetch(input, { ...init, headers });
-        }
-      }
-      return resp;
-    },
-    [],
-  );
+    }
+    return resp;
+  }
 
   async function initCredentials() {
     let storedToken: string | null = null;
@@ -209,7 +208,7 @@ export function useTokenState(): TokenProps {
     }
 
     if (storedToken) {
-      refreshToken.current = storedToken;
+      refreshToken = storedToken;
       const accessToken = await exchangeRefreshToken();
       setLoggedIn(!!accessToken);
       return accessToken;
@@ -222,21 +221,20 @@ export function useTokenState(): TokenProps {
         ...keychainOptions,
       });
     } catch (err) {
-      debugger;
       console.log(err);
       localStorage.setItem('sn-calendar-refresh-token', token ?? '');
     }
   }
   function afterLogin(access: string, refresh: string, expiresIn: number) {
-    accessToken.current = access;
-    refreshToken.current = refresh;
+    accessToken = access;
+    refreshToken = refresh;
     setLoggedIn(true);
-    persistRefreshToken(refreshToken.current);
+    persistRefreshToken(refreshToken);
   }
 
   function logout() {
-    accessToken.current = undefined;
-    refreshToken.current = undefined;
+    accessToken = undefined;
+    refreshToken = undefined;
     persistRefreshToken(undefined);
     setLoggedIn(false);
   }

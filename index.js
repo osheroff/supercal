@@ -8,13 +8,9 @@ import { name as appName } from './app.json';
 
 import 'react-native-url-polyfill/auto';
 import { PluginManager } from 'sn-plugin-lib';
+import { RefreshLoop } from './src/RefreshLoop';
 
 AppRegistry.registerComponent(appName, () => App);
-AppRegistry.registerHeadlessTask('SuperCalRefreshLoop', () =>
-  require('./src/RefreshLoop'),
-);
-
-setInterval(() => console.log('i am alive!'), 5000);
 
 PluginManager.init();
 
@@ -24,3 +20,5 @@ PluginManager.registerButton(1, ['NOTE', 'DOC'], {
   icon: Image.resolveAssetSource(require('./assets/icon.png')).uri,
   showType: 1,
 });
+
+RefreshLoop();

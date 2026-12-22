@@ -1,21 +1,22 @@
 package com.sn_calendar_homescreen;
 
+import com.ratta.supernote.pluginlib.PluginPackage;
 import android.content.Context
+import android.os.ParcelFileDescriptor
+import android.util.Log
+import androidx.javascriptengine.JavaScriptSandbox
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.ReactInstanceManager
 import com.sn_calendar_homescreen.NativeLockScreenBridgeSpec
-import com.sn_calendar_homescreen.SuperCalRefresh
+import kotlinx.coroutines.*
+import java.util.concurrent.Future
 
-import android.util.Log
-import android.app.Activity
-import androidx.work.Data
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
-import androidx.work.PeriodicWorkRequest
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.Configuration
-import java.util.concurrent.TimeUnit
+import android.os.Handler
+import android.os.Looper
+import java.io.File
+
 
 class LockScreenBridgeModule(reactContext: ReactApplicationContext) : NativeLockScreenBridgeSpec(reactContext) {
   val reactContext = reactContext
@@ -28,23 +29,64 @@ class LockScreenBridgeModule(reactContext: ReactApplicationContext) : NativeLock
     promise.resolve(null)
   }
 
-  @ReactMethod
-  override fun currentActivity(): String? {
-    return getCurrentActivity()?.toString()
+  /*
+    PluginApp topPluginApp = PluginManager.getInstance().getTopPluginApp();
+    if (topPluginApp != null && topPluginApp.getClientUid() == uid) {
+        if (isFileChanged) {
+            PluginHostService.this.cancelPendingHide(uid);
+            topPluginApp.hidePluginView();
+            topPluginApp.setClientUid(0);
+            PluginHostService.this.mPluginStateTaskQueue.enqueue(new PluginStateTask(uid, 0, new PluginHostService$$ExternalSyntheticLambda1(PluginHostService.this)));
+        } else {
+            PluginHostService.this.schedulePendingHide(uid, topPluginApp);
+        }
+    }
+    DialogUtils.dismissDialog();
+    return;
+  */
+
+
+  override fun closePluginView(promise: Promise) {
+
+    Log.i("sn-bridge", "enter closePluiginView")
+
+    val uiHandlerClass = Class.forName("com.ratta.supernote.pluginlib.utils.UiHandler")
+    val uiHandler = uiHandlerClass.getMethod("getInstance").invoke(null)
+    val handler = uiHandlerClass.getMethod("handler").invoke(uiHandler)
+
+    if ( handler !is Handler ) {
+      Log.i("sn-bridge", "not handler")
+      return
+    }
+
+    handler.post {
+      Log.i("sn-bridge", "enter handler")
+      val cls = Class.forName("com.ratta.supernote.pluginhost.manager.PluginManager")
+
+      val pluginManager = cls.getMethod("getInstance").invoke(null)!!  // null = static method
+      val topPluginApp = cls.getMethod("getTopPluginApp").invoke(pluginManager)
+      val pluginAppClass = Class.forName("com.ratta.supernote.pluginhost.plugin.PluginApp")
+
+      pluginAppClass.getMethod("hidePluginView").invoke(topPluginApp)
+
+      val instanceManager = pluginAppClass.getMethod("getReactInstanceManager").invoke(topPluginApp)
+
+      if ( instanceManager is ReactInstanceManager ) {
+        instanceManager.onHostResume(null)
+      }
+
+      promise.resolve(null)
+    }
+
   }
 
-  override fun startWorker() {
-    val config = Configuration.Builder().setMinimumLoggingLevel(android.util.Log.INFO).build()
+  override fun sandboxSupported(pluginDir: String, promise: Promise) {
+    promise.resolve(null)
+  }
 
-    WorkManager.initialize(reactContext, config)
-    val request = PeriodicWorkRequest.Builder(SuperCalRefresh::class.java, 15, TimeUnit.MINUTES).build()
+  private val handler = Handler(Looper.getMainLooper())
 
-    WorkManager.getInstance(reactContext).enqueue(request)
-    /*
-    WorkManager.getInstance(reactContext).enqueueUniquePeriodicWork(
-      "SuperCalRefresh",
-      ExistingPeriodicWorkPolicy.KEEP,
-      request
-    )*/
+  override fun sleep(ms: Double, promise: Promise) {
+    handler.postDelayed({ promise.resolve(null) }, ms.toLong())
   }
 }

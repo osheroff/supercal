@@ -19,10 +19,11 @@ import { getPermissions, log } from './src/util';
 
 import { PluginManager } from 'sn-plugin-lib';
 import NativeLockScreenBridge from './specs/NativeLockScreenBridge';
+import { getDimensions } from './src/Dimensions';
 import Header from './src/Header';
 import MainView from './src/MainView';
 
-const REFRESH_INTERVAL_MINUTES = 1;
+const REFRESH_INTERVAL_MINUTES = 0.5;
 
 export function App(): React.JSX.Element {
   const [appState, setAppState] = useState(AppState.Init);
@@ -33,12 +34,14 @@ export function App(): React.JSX.Element {
   const calendarStoreState = useCalendarStoreState(tokenState);
 
   const handleClose = () => {
-    // setHideAllUI(true);
     PluginManager.closePluginView();
   };
 
   useEffect(() => {
     const doInit = async () => {
+      const dimensions = await getDimensions(true);
+      log('received dimensions', dimensions);
+
       const creds = await tokenState.initCredentials();
 
       const storedCalendars = await getStoredCalendars();
@@ -71,17 +74,15 @@ export function App(): React.JSX.Element {
     }
   }, [calendarStoreState.calendarList, tokenState.loggedIn, appState]);
 
-  /*
   useEffect(() => {
     const timer = setInterval(() => {
-      log('attempting refresh...');
+      log('attempting foreground refresh...');
       calendarStoreState.refresh();
     }, REFRESH_INTERVAL_MINUTES * 60 * 1000);
     return () => {
       clearInterval(timer);
     };
   }, [calendarStoreState.refresh]);
-  */
 
   if (hideAllUI) {
     return <></>;
@@ -94,9 +95,7 @@ export function App(): React.JSX.Element {
           <Header
             setAppState={setAppState}
             handleClose={handleClose}
-            takeSnapshot={() => {
-              NativeLockScreenBridge.startWorker();
-            }}
+            takeSnapshot={() => {}}
           />
           <MainView appState={appState} setAppState={setAppState} />
         </View>

@@ -7,6 +7,7 @@ import {
   getStoredCalendars,
   groupEventsByDay,
 } from './CalendarStore';
+import { getDimensions } from './Dimensions';
 import drawOffscreen, { fitEventsToScreen } from './DrawOffscreen';
 import { useTokenState } from './google';
 import { log } from './util';
@@ -21,20 +22,26 @@ async function generateLockScreen(img: SkImage) {
   const r1 = await NativeLockScreenBridge.setLockScreen(lockScreen);
 }
 
-const REFRESH_MINUTES = 1;
+const REFRESH_MINUTES = 60;
 
 let eventHash = 0;
 let initializedCreds = false;
 const tokenState = useTokenState({ loggedIn: true, setLoggedIn: () => {} });
 
 async function refreshLockScreen() {
-  console.log('enter rrefreshLockScreenLoop');
+  log('enter refreshLockScreenLoop');
   if (!initializedCreds) {
     const token = await tokenState.initCredentials();
     if (token === undefined) return;
   }
 
   initializedCreds = true;
+
+  const dimensions = await getDimensions(false);
+  if (!dimensions) {
+    log('no dimensions yet, waiting...');
+    return;
+  }
 
   const calendars = await getStoredCalendars();
   if (!calendars) return;
@@ -54,7 +61,7 @@ async function refreshLockScreen() {
   }
   eventHash = hash;
 
-  const img = drawOffscreen(byDay, 1404, 1767);
+  const img = drawOffscreen(byDay, dimensions.width, dimensions.height);
   if (img) {
     try {
       await generateLockScreen(img);
@@ -64,4 +71,13 @@ async function refreshLockScreen() {
   }
 }
 
-module.exports = refreshLockScreen;
+export async function RefreshLoop() {
+  for (;;) {
+    try {
+      await refreshLockScreen();
+    } catch (err) {
+      log('error in background refresh', err);
+    }
+    await NativeLockScreenBridge.sleep(REFRESH_MINUTES * 60 * 1000);
+  }
+}

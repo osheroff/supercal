@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { AppState } from '../AppState';
 import CalendarChoice from './CalendarChoice';
+import Console from './Console';
 import DeviceAuth from './DeviceAuth';
 import { NewDayCalendar } from './NewDayCalendar';
 
@@ -36,6 +37,7 @@ export function MainView({
           </Text>
         )}
       </View>
+      <Console />
     </>
   );
 }

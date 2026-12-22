@@ -20,7 +20,10 @@ export default function Console() {
       )}
       <View style={styles.consoleButton}>
         <Button
-          onPress={() => setConsoleShown(!consoleShown)}
+          onPress={() => {
+            console.log(consoleShown);
+            setConsoleShown(!consoleShown);
+          }}
           title="Console"
         />
       </View>
@@ -37,7 +40,8 @@ const styles = StyleSheet.create({
     right: 30,
     padding: 30,
     borderWidth: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#afafff',
+    zIndex: 5,
   },
   consoleText: {
     fontFamily: 'monospace',

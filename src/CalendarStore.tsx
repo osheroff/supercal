@@ -32,11 +32,13 @@ export type CalendarStoreContextProps = {
   days?: CalendarDay[];
   calendarList?: Calendar[];
   setCalendarList: (calendars?: Calendar[]) => void;
+  loading: boolean;
 };
 
 export const CalendarStoreContext = createContext<CalendarStoreContextProps>({
   refresh: async () => {},
   days: [],
+  loading: true,
   calendarList: undefined,
   setCalendarList: c => {},
 });
@@ -136,6 +138,7 @@ export function useCalendarStoreState(
 ): CalendarStoreContextProps {
   const [calendarList, setCalendarList] = useState<Calendar[]>();
   const [eventList, setEventList] = useState<Event[]>();
+  const [loading, setLoading] = useState(true);
 
   const fetchWithRefresh = tokenState.fetchWithRefresh;
 
@@ -145,9 +148,10 @@ export function useCalendarStoreState(
     });
 
     if (calendarList && fetchWithRefresh) {
-      fetchEvents(calendarList, fetchWithRefresh).then(list =>
-        setEventList(list),
-      );
+      fetchEvents(calendarList, fetchWithRefresh).then(list => {
+        setEventList(list);
+        setLoading(false);
+      });
     }
   }, [fetchWithRefresh, calendarList]);
 
@@ -158,7 +162,7 @@ export function useCalendarStoreState(
     [eventList],
   );
 
-  return { refresh, days: eventsByDay, calendarList, setCalendarList };
+  return { refresh, days: eventsByDay, calendarList, setCalendarList, loading };
 }
 
 export function eventsHash(days: CalendarDay[]): number {

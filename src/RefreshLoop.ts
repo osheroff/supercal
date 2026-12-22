@@ -31,8 +31,10 @@ const tokenState = useTokenState({ loggedIn: true, setLoggedIn: () => {} });
 async function refreshLockScreen() {
   log('enter refreshLockScreenLoop');
   if (!initializedCreds) {
-    const token = await tokenState.initCredentials();
-    if (token === undefined) return;
+    const refreshToken = await tokenState.initCredentials();
+    if (refreshToken === undefined) return;
+    const accessToken = await tokenState.initTokenExchange();
+    if (accessToken === undefined) return;
   }
 
   initializedCreds = true;

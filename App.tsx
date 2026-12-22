@@ -18,7 +18,6 @@ import { TokenContext, useTokenState } from './src/google';
 import { getPermissions, log } from './src/util';
 
 import { PluginManager } from 'sn-plugin-lib';
-import NativeLockScreenBridge from './specs/NativeLockScreenBridge';
 import { getDimensions } from './src/Dimensions';
 import Header from './src/Header';
 import MainView from './src/MainView';
@@ -27,7 +26,6 @@ const REFRESH_INTERVAL_MINUTES = 0.5;
 
 export function App(): React.JSX.Element {
   const [appState, setAppState] = useState(AppState.Init);
-  const [hideAllUI, setHideAllUI] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
 
   const tokenState = useTokenState({ loggedIn, setLoggedIn });
@@ -54,11 +52,14 @@ export function App(): React.JSX.Element {
       }
 
       if (creds && storedCalendars) {
+        log('initialState', AppState.Main);
         setAppState(AppState.Main);
       } else if (creds) {
         setAppState(AppState.ChooseCalendars);
+        log('initialState', AppState.ChooseCalendars);
       } else {
         setAppState(AppState.NeedsLogin);
+        log('initialState', AppState.NeedsLogin);
       }
     };
     doInit();
@@ -84,19 +85,11 @@ export function App(): React.JSX.Element {
     };
   }, [calendarStoreState.refresh]);
 
-  if (hideAllUI) {
-    return <></>;
-  }
-
   return (
     <TokenContext value={tokenState}>
       <CalendarStoreContext value={calendarStoreState}>
         <View style={styles.appContainer}>
-          <Header
-            setAppState={setAppState}
-            handleClose={handleClose}
-            takeSnapshot={() => {}}
-          />
+          <Header setAppState={setAppState} handleClose={handleClose} />
           <MainView appState={appState} setAppState={setAppState} />
         </View>
       </CalendarStoreContext>

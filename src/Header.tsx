@@ -6,7 +6,6 @@ import { TokenContext } from './google';
 
 type HeaderProps = {
   handleClose: () => void;
-  takeSnapshot: () => void;
   setAppState: (state: AppState) => void;
 };
 

@@ -17,6 +17,7 @@ export type TokenProps = {
   ) => void;
   logout: () => void;
   initCredentials: () => Promise<string | undefined>;
+  initTokenExchange: () => Promise<string | undefined>;
   fetchWithRefresh: FetchFunction;
   loggedIn: boolean;
 };
@@ -213,10 +214,19 @@ export function useTokenState({
 
     if (storedToken) {
       refreshToken = storedToken;
-      const accessToken = await exchangeRefreshToken();
-      setLoggedIn(!!accessToken);
+    }
+
+    setLoggedIn(!!refreshToken);
+    return refreshToken;
+  }
+
+  async function initTokenExchange() {
+    if (accessToken) {
       return accessToken;
     }
+
+    accessToken = await exchangeRefreshToken();
+    return accessToken;
   }
 
   function persistRefreshToken(token: string | undefined) {
@@ -245,6 +255,7 @@ export function useTokenState({
 
   return {
     initCredentials,
+    initTokenExchange,
     afterLogin,
     logout,
     fetchWithRefresh,
@@ -256,6 +267,7 @@ export const TokenContext = createContext<TokenProps>({
   afterLogin: () => {},
   logout: () => {},
   initCredentials: async () => {},
+  initTokenExchange: async () => {},
   fetchWithRefresh: async (input: string | URL | Request, init: RequestInit) =>
     new Response(),
   loggedIn: false,

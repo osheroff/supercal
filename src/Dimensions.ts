@@ -27,7 +27,12 @@ export async function getDimensions(allowPermissionsPrompt: boolean) {
     return dimensions;
   }
 
-  await getPermissions();
+  try {
+    await getPermissions();
+  } catch (err) {
+    log(err);
+    return;
+  }
 
   const pathResponse =
     (await PluginCommAPI.getCurrentFilePath()) as APIResponse<string>;

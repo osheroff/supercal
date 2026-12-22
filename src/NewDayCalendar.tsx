@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { Image, LayoutChangeEvent, View } from 'react-native';
+import { Image, LayoutChangeEvent, Text, View } from 'react-native';
 
 import { CalendarStoreContext, eventsHash } from './CalendarStore';
 import drawOffscreen, { fitEventsToScreen } from './DrawOffscreen';
@@ -14,7 +14,7 @@ export function NewDayCalendar({}: DayCalendarProps): React.JSX.Element {
     setSize({ width, height });
   };
 
-  const { days } = useContext(CalendarStoreContext);
+  const { days, loading } = useContext(CalendarStoreContext);
   const byDay = useMemo(
     () => fitEventsToScreen(days ?? [], height),
     [days, height],
@@ -39,6 +39,20 @@ export function NewDayCalendar({}: DayCalendarProps): React.JSX.Element {
       setHash(hash);
     }
   }, [byDay, width, height]);
+
+  if (loading) {
+    return (
+      <Text
+        style={{
+          textAlign: 'center',
+          fontSize: 50,
+          alignSelf: 'center',
+          verticalAlign: 'middle',
+        }}>
+        Loading Events...
+      </Text>
+    );
+  }
 
   return (
     <View style={{ width: '100%', height: '100%' }} onLayout={onLayout}>

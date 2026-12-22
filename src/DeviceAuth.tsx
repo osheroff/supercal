@@ -7,7 +7,7 @@ import {
   fetchToken,
   TokenContext,
 } from './google';
-import { getPermissions, log } from './util';
+import { getPermissions } from './util';
 
 type DeviceAuthBodyProps = {
   isLoading: boolean;
@@ -26,7 +26,7 @@ function DeviceAuthBody({
     return (
       <TouchableOpacity onPress={doLogin} style={styles.button}>
         <Text style={styles.buttonText}>
-          {isLoading ? '...' : 'Login to Google Calendar'}
+          {isLoading ? 'Getting started...' : 'Login to Google Calendar'}
         </Text>
       </TouchableOpacity>
     );
@@ -87,7 +87,6 @@ export default function DeviceAuth({
         onError(response.error);
       }
     } else {
-      log('received access token, registering it...');
       afterLogin(
         response.access_token,
         response.refresh_token,

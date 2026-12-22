@@ -142,7 +142,6 @@ export function useCalendarStoreState(
   const refresh = useCallback(() => {
     log('enter refresh', {
       calendarListLength: calendarList?.length,
-      fetchWithRefresh,
     });
 
     if (calendarList && fetchWithRefresh) {

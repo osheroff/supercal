@@ -10,11 +10,7 @@ type HeaderProps = {
   setAppState: (state: AppState) => void;
 };
 
-export function Header({
-  handleClose,
-  takeSnapshot,
-  setAppState,
-}: HeaderProps) {
+export function Header({ handleClose, setAppState }: HeaderProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const tokenState = useContext(TokenContext);
 
@@ -33,7 +29,6 @@ export function Header({
       </View>
       {settingsOpen && (
         <AppSettings
-          takeSnapshot={takeSnapshot}
           setAppState={setAppState}
           onClose={() => setSettingsOpen(false)}
         />

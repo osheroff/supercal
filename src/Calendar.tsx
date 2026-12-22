@@ -1,4 +1,4 @@
-import { FetchFunction } from './google';
+import type { FetchFunction } from './google';
 
 export type Calendar = {
   summary: string;

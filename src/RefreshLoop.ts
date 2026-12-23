@@ -54,7 +54,7 @@ async function refreshLockScreen() {
   }
 
   const allByDay = groupEventsByDay(events);
-  const byDay = fitEventsToScreen(allByDay, 1080);
+  const byDay = fitEventsToScreen(allByDay, dimensions.height, 1.5);
 
   const hash = eventsHash(byDay);
   if (hash == eventHash) {
@@ -63,7 +63,13 @@ async function refreshLockScreen() {
   }
   eventHash = hash;
 
-  const img = drawOffscreen(byDay, dimensions.width, dimensions.height);
+  const img = drawOffscreen(
+    byDay,
+    dimensions.width,
+    dimensions.height,
+    50,
+    1.5,
+  );
   if (img) {
     try {
       await generateLockScreen(img);
@@ -74,6 +80,8 @@ async function refreshLockScreen() {
 }
 
 export async function refreshLoop() {
+  // try not to race the foreground thread
+  await NativeLockScreenBridge.sleep(5 * 1000);
   for (;;) {
     try {
       await refreshLockScreen();

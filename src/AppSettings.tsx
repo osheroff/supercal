@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   },
   container: {
     position: 'absolute',
-    top: 70,
+    top: 85,
     width: 500,
     right: 0,
     borderColor: '#000',

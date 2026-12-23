@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppState } from '../AppState';
 import AppSettings from './AppSettings';
 import { TokenContext } from './lib/oauth';
@@ -19,7 +19,14 @@ export function Header({ handleClose, setAppState }: HeaderProps) {
         <Pressable style={styles.closeButton} onPress={handleClose}>
           <Text style={styles.closeText}>✕</Text>
         </Pressable>
-        <Text style={styles.headerText}>SuperCal</Text>
+
+        <View style={styles.centerContainer}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={styles.headerText}>Super</Text>
+            <Image source={require('../assets/icon.png')} />
+            <Text style={styles.headerText}>Cal</Text>
+          </View>
+        </View>
         <Pressable
           style={styles.settingsButton}
           onPress={() => setSettingsOpen(true)}>
@@ -40,14 +47,20 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: '#000000',
     minHeight: 60,
-    padding: 5,
+    padding: 10,
+  },
+  centerContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerText: {
-    fontSize: 35,
+    fontSize: 48,
     textAlign: 'center',
-    flexGrow: 1,
     color: '#ffffff',
   },
   closeButton: {

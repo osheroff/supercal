@@ -16,7 +16,7 @@ PluginManager.init();
 
 PluginManager.registerButton(1, ['NOTE', 'DOC'], {
   id: 100,
-  name: 'Calendar-Lock Setup',
+  name: 'SuperCal',
   icon: Image.resolveAssetSource(require('./assets/icon.png')).uri,
   showType: 1,
 });

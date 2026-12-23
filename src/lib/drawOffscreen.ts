@@ -4,45 +4,68 @@ import { formatEventLength } from '../model/Event';
 import { CalendarDay } from './calendarStore';
 import { log } from './util';
 
+type FontClass = {
+  fontFamily: string;
+  fontSize: number;
+  color: string;
+  marginTop: number;
+  marginBottom: number;
+  font?: SkFont;
+};
+
 const fontFamily = 'Helvetica';
-const s = {
+const s: Record<string, FontClass> = {
   dayOfWeek: {
     fontFamily: 'Times',
     fontSize: 20,
     color: '#999999',
+    marginTop: 0,
+    marginBottom: 0,
   },
   dateHeader: {
     fontFamily: 'Times',
     fontSize: 32,
+    color: '#000000',
     marginTop: 15,
     marginBottom: 8,
-    color: '#000000',
   },
   eventTime: {
     fontFamily: 'monospace',
     fontSize: 24,
     color: '#666666',
     marginTop: 20,
+    marginBottom: 0,
   },
-  eventSummary: { fontFamily, fontSize: 24, color: '#000', marginTop: 20 },
-  eventDetails: { fontFamily, fontSize: 24, color: '#666', marginTop: 10 },
-};
-
-type FontClass = {
-  fontFamily: string;
-  fontSize: number;
-  color: string;
-  marginTop?: number;
-  marginBottom?: number;
-  font?: SkFont;
+  eventSummary: {
+    fontFamily,
+    fontSize: 24,
+    color: '#000',
+    marginTop: 20,
+    marginBottom: 0,
+  },
+  eventDetails: {
+    fontFamily,
+    fontSize: 24,
+    color: '#666',
+    marginTop: 10,
+    marginBottom: 0,
+  },
 };
 
 function calcHeight(f: FontClass): number {
   return f.fontSize + (f.marginTop ?? 0) + (f.marginBottom ?? 0);
 }
 
-export function fitEventsToScreen(days: CalendarDay[], pageHeight: number) {
+export function fitEventsToScreen(
+  days: CalendarDay[],
+  pageHeight: number,
+  scale?: number,
+) {
   if (days === undefined) return days;
+
+  if (scale) {
+    pageHeight /= scale;
+  }
 
   const dayHeight = calcHeight(s.dayOfWeek) + calcHeight(s.dateHeader) + 40;
   const eventHeight = calcHeight(s.eventTime) + calcHeight(s.eventDetails);
@@ -71,11 +94,17 @@ export default function drawOffscreen(
   days: CalendarDay[],
   width: number,
   height: number,
+  padding?: number,
+  scale?: number,
 ) {
-  log('drawing offscreen', { width, height });
+  log('drawing offscreen', { width, height, padding });
+  scale = scale ?? 1;
+  padding = (padding ?? 0) * scale;
 
   const surface = Skia.Surface.MakeOffscreen(width, height);
   const canvas = surface?.getCanvas();
+  const paddingX = padding;
+
   if (canvas === undefined) {
     log("couldn't get canvas!");
     return;
@@ -83,18 +112,30 @@ export default function drawOffscreen(
 
   const fonts = Object.fromEntries(
     Object.entries(s).map(([key, dict]) => {
-      const newDict = { ...dict, font: matchFont(dict) };
+      const newDict = { ...dict };
+      const scaleKeys = ['fontSize', 'marginTop', 'marginBottom'] as const;
+
+      for (const scaleKey of scaleKeys) {
+        newDict[scaleKey] *= scale;
+      }
+
+      newDict.font = matchFont(newDict);
+
       return [key, newDict];
     }),
   );
 
+  log('fonts are', fonts);
   const paint = Skia.Paint();
 
   // white background
   paint.setColor(Skia.Color('#ffffff'));
   canvas.drawRect({ x: 0, y: 0, width: width, height: height }, paint);
 
-  let nextHeight = 0;
+  width = width - padding * 2 * scale;
+  height = height - padding * 2 * scale;
+
+  let nextHeight = padding;
 
   days.forEach((day, index) => {
     const e = day[0];
@@ -120,7 +161,7 @@ export default function drawOffscreen(
       paint.setColor(Skia.Color(font.color));
       canvas.drawText(
         text,
-        x ?? 0,
+        x ?? paddingX,
         bumpY(font.marginTop ?? 0, font.fontSize),
         paint,
         font.font,
@@ -131,7 +172,7 @@ export default function drawOffscreen(
     };
 
     if (index > 0) {
-      bumpY(40);
+      bumpY(40 * scale);
     }
 
     drawText(dayOfWeek, fonts.dayOfWeek);
@@ -139,7 +180,7 @@ export default function drawOffscreen(
 
     paint.setColor(Skia.Color('#666666'));
     canvas.drawLine(
-      0,
+      paddingX,
       bumpY(s.dateHeader.marginBottom),
       width,
       nextHeight,
@@ -163,21 +204,21 @@ export default function drawOffscreen(
       }
 
       if (index == 0) {
-        bumpY(20);
+        bumpY(20 * scale);
       }
 
-      drawText(startTime, fonts.eventTime, 0, true);
-      drawText(e.summary, fonts.eventSummary, 160);
+      drawText(startTime, fonts.eventTime, paddingX, true);
+      drawText(e.summary, fonts.eventSummary, 160 * scale);
 
       if (length) {
         paint.setColor(Skia.Color('#666666'));
 
-        drawText(length, fonts.eventDetails, 160);
+        drawText(length, fonts.eventDetails, 160 * scale);
       }
 
       if (index < day.length - 1) {
         paint.setColor(Skia.Color('#cccccc'));
-        canvas.drawLine(0, bumpY(30), width, bumpY(0), paint);
+        canvas.drawLine(paddingX, bumpY(30 * scale), width, bumpY(0), paint);
       }
     });
   });

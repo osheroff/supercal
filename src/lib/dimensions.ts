@@ -19,16 +19,16 @@ export async function getDimensions(allowPermissionsPrompt: boolean) {
     return { width: 1404, height: 1872 };
   }
 
-  if (!allowPermissionsPrompt) {
-    log('getDimensions: no prompt permissions yet');
-    return undefined;
-  }
-
   const json = await AsyncStorage.getItem('sn-calendars.dimensions');
   if (json !== null) {
     dimensions = JSON.parse(json) as Dimensions;
     dimensionsFetched = true;
     return dimensions;
+  }
+
+  if (!allowPermissionsPrompt) {
+    log('getDimensions: no prompt permissions yet');
+    return undefined;
   }
 
   try {

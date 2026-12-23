@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
-import { ConsoleBuffer } from './util';
+import { ConsoleBuffer } from './lib/util';
 
 export default function Console() {
   const [consoleShown, setConsoleShown] = useState(false);

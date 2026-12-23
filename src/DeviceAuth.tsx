@@ -6,8 +6,8 @@ import {
   fetchDeviceCode,
   fetchToken,
   TokenContext,
-} from './google';
-import { getPermissions } from './util';
+} from './lib/oauth';
+import { getPermissions } from './lib/util';
 
 type DeviceAuthBodyProps = {
   isLoading: boolean;

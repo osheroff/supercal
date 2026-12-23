@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppState } from '../AppState';
-import { TokenContext } from './google';
+import { TokenContext } from './lib/oauth';
 import GlobalStyles from './styles';
 
 type AppSettingsProps = {

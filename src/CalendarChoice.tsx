@@ -1,12 +1,12 @@
 import React, { useCallback, useContext, useEffect } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
-import { Calendar, getCalendars } from './Calendar';
 import {
   CalendarStoreContext,
   getStoredCalendars,
   setStoredCalendars,
-} from './CalendarStore';
-import { TokenContext } from './google';
+} from './lib/calendarStore';
+import { TokenContext } from './lib/oauth';
+import { Calendar, getCalendars } from './model/Calendar';
 import SNSwitch from './SNSwitch';
 import GlobalStyles from './styles';
 

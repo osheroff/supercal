@@ -6,11 +6,11 @@ import {
   fetchEvents,
   getStoredCalendars,
   groupEventsByDay,
-} from './CalendarStore';
-import { getDimensions } from './Dimensions';
-import drawOffscreen, { fitEventsToScreen } from './DrawOffscreen';
-import { useTokenState } from './google';
-import { log } from './util';
+} from './lib/calendarStore';
+import { getDimensions } from './lib/dimensions';
+import drawOffscreen, { fitEventsToScreen } from './lib/drawOffscreen';
+import { useTokenState } from './lib/oauth';
+import { log } from './lib/util';
 
 async function generateLockScreen(img: SkImage) {
   const lockScreen = '/sdcard/MyStyle/test-capture-1.png';
@@ -73,7 +73,7 @@ async function refreshLockScreen() {
   }
 }
 
-export async function RefreshLoop() {
+export async function refreshLoop() {
   for (;;) {
     try {
       await refreshLockScreen();

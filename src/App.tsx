@@ -8,19 +8,19 @@ import React, { useEffect, useState } from 'react';
 
 import { StyleSheet, View } from 'react-native';
 
-import { AppState } from './AppState';
+import { AppState } from '../AppState';
 import {
   CalendarStoreContext,
   getStoredCalendars,
   useCalendarStoreState,
-} from './src/CalendarStore';
-import { TokenContext, useTokenState } from './src/google';
-import { getPermissions, log } from './src/util';
+} from './lib/calendarStore';
+import { TokenContext, useTokenState } from './lib/oauth';
+import { getPermissions, log } from './lib/util';
 
 import { PluginManager } from 'sn-plugin-lib';
-import { getDimensions } from './src/Dimensions';
-import Header from './src/Header';
-import MainView from './src/MainView';
+import Header from './Header';
+import { getDimensions } from './lib/dimensions';
+import MainView from './MainView';
 
 const REFRESH_INTERVAL_MINUTES = 0.5;
 

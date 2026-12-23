@@ -6,9 +6,9 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { Calendar } from './Calendar';
-import type { Event } from './Event';
-import { FetchFunction, TokenProps } from './google';
+import { Calendar } from '../model/Calendar';
+import type { Event } from '../model/Event';
+import { FetchFunction, TokenProps } from './oauth';
 import { generateHash, log } from './util';
 
 export async function getStoredCalendars() {

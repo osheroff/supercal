@@ -1,7 +1,7 @@
 import { matchFont, SkFont, Skia } from '@shopify/react-native-skia';
 import { format } from 'date-fns';
-import { CalendarDay } from './CalendarStore';
-import { formatEventLength } from './Event';
+import { formatEventLength } from '../model/Event';
+import { CalendarDay } from './calendarStore';
 import { log } from './util';
 
 const fontFamily = 'Helvetica';

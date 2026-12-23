@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppState } from '../AppState';
 import AppSettings from './AppSettings';
-import { TokenContext } from './google';
+import { TokenContext } from './lib/oauth';
 
 type HeaderProps = {
   handleClose: () => void;

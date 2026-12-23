@@ -1,9 +1,9 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { Image, LayoutChangeEvent, Text, View } from 'react-native';
 
-import { CalendarStoreContext, eventsHash } from './CalendarStore';
-import drawOffscreen, { fitEventsToScreen } from './DrawOffscreen';
-import { log } from './util';
+import { CalendarStoreContext, eventsHash } from './lib/calendarStore';
+import drawOffscreen, { fitEventsToScreen } from './lib/drawOffscreen';
+import { log } from './lib/util';
 
 export type DayCalendarProps = {};
 

@@ -7,7 +7,7 @@ export function log(message?: any, ...optionalParams: any[]) {
   ConsoleBuffer.push(message);
 
   for (const p of optionalParams) {
-    ConsoleBuffer.push('  ' + JSON.stringify(p));
+    ConsoleBuffer.push('→ ' + JSON.stringify(p));
   }
 }
 

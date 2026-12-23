@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ConsoleBuffer } from './lib/util';
 
 export default function Console() {
@@ -15,7 +15,9 @@ export default function Console() {
     <>
       {consoleShown && (
         <View style={styles.console}>
-          <Text style={styles.consoleText}>{consoleText}</Text>
+          <ScrollView style={{ flex: 1 }}>
+            <Text style={styles.consoleText}>{consoleText}</Text>
+          </ScrollView>
         </View>
       )}
       <View style={styles.consoleButton}>
@@ -40,12 +42,13 @@ const styles = StyleSheet.create({
     right: 30,
     padding: 30,
     borderWidth: 1,
-    backgroundColor: '#afafff',
+    backgroundColor: '#ffffff',
     zIndex: 5,
   },
   consoleText: {
     fontFamily: 'monospace',
     fontSize: 16,
+    color: '#00000',
   },
   consoleButton: {
     position: 'absolute',

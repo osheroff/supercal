@@ -7,7 +7,7 @@ import { log } from './lib/util';
 
 export type DayCalendarProps = {};
 
-export function NewDayCalendar({}: DayCalendarProps): React.JSX.Element {
+export function DayCalendar({}: DayCalendarProps): React.JSX.Element {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;

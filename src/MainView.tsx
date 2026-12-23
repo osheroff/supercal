@@ -2,8 +2,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AppState } from '../AppState';
 import CalendarChoice from './CalendarChoice';
 import Console from './Console';
+import { DayCalendar } from './DayCalendar';
 import DeviceAuth from './DeviceAuth';
-import { NewDayCalendar } from './NewDayCalendar';
 
 type MainViewProps = {
   appState: AppState;
@@ -23,7 +23,7 @@ export function MainView({
         {appState == AppState.ChooseCalendars && (
           <CalendarChoice close={() => setAppState(AppState.Main)} />
         )}
-        {appState == AppState.Main && <NewDayCalendar />}
+        {appState == AppState.Main && <DayCalendar />}
 
         {appState == AppState.Init && (
           <Text

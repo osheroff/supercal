@@ -147,7 +147,7 @@ export function useTokenState({
       tokenExchange = fetchToken(refreshToken);
     }
 
-    log(`awaiting refresh token`, refreshToken);
+    log(`awaiting token exchange`);
     const tokenResponse = await tokenExchange;
     tokenExchange = undefined;
 
@@ -202,7 +202,7 @@ export function useTokenState({
         ...keychainOptions,
       });
       if (credentials) {
-        log('fetched refresh token out of keychain', credentials.password);
+        log('fetched refresh token out of keychain');
         storedToken = credentials.password;
       }
     } catch (error) {

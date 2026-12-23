@@ -12,6 +12,14 @@ export function log(message?: any, ...optionalParams: any[]) {
 }
 
 export async function getPermissions() {
+  if (__DEV__) {
+    return true;
+  } else {
+    return tryGetPermissions();
+  }
+}
+
+async function tryGetPermissions() {
   const permissions = [
     'plugin.permission.INTERNET',
     'plugin.permission.FILE:WRITE',

@@ -15,6 +15,10 @@ export async function getDimensions(allowPermissionsPrompt: boolean) {
     return dimensions;
   }
 
+  if (__DEV__) {
+    return { width: 1404, height: 1872 };
+  }
+
   if (!allowPermissionsPrompt) {
     log('getDimensions: no prompt permissions yet');
     return undefined;

@@ -8,6 +8,7 @@ import {
   TokenContext,
 } from './lib/oauth';
 import { getPermissions } from './lib/util';
+import Welcome from './Welcome';
 
 type DeviceAuthBodyProps = {
   isLoading: boolean;
@@ -24,18 +25,23 @@ function DeviceAuthBody({
 }: DeviceAuthBodyProps) {
   if (deviceResponse === undefined) {
     return (
-      <TouchableOpacity onPress={doLogin} style={styles.button}>
-        <Text style={styles.buttonText}>
-          {isLoading ? 'Getting started...' : 'Login to Google Calendar'}
-        </Text>
-      </TouchableOpacity>
+      <Welcome>
+        <TouchableOpacity onPress={doLogin} style={styles.button}>
+          <Text style={styles.buttonText}>
+            {isLoading ? 'Generating a QR...' : 'Login to Google Calendar'}
+          </Text>
+        </TouchableOpacity>
+      </Welcome>
     );
   } else {
     return (
       <>
-        <Text style={styles.headerText}>Login with this QR</Text>
-        <QRCode value={deviceResponse.verification_url} />
-        <Text style={styles.headerText}>Code: {deviceResponse.user_code}</Text>
+        <Text style={styles.headerText}>Scan this QR</Text>
+        <QRCode size={400} value={deviceResponse.verification_url} />
+        <Text style={[styles.headerText, { marginTop: 50 }]}>
+          And enter this code:
+        </Text>
+        <Text style={styles.codeText}>{deviceResponse.user_code}</Text>
       </>
     );
   }
@@ -131,6 +137,11 @@ export default function DeviceAuth({
 }
 
 const styles = StyleSheet.create({
+  codeText: {
+    fontSize: 80,
+    fontWeight: 'bold',
+    color: '#000000',
+  },
   headerText: {
     fontSize: 40,
     margin: 20,

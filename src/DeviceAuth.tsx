@@ -14,7 +14,9 @@ type DeviceAuthBodyProps = {
   isLoading: boolean;
   deviceResponse?: DeviceCodeResponse;
   doLogin: () => void;
+  error?: string;
 };
+
 // 10 minutes
 const POLL_AUTH_TIMEOUT = 10 * 60 * 1000;
 
@@ -22,6 +24,7 @@ function DeviceAuthBody({
   isLoading,
   deviceResponse,
   doLogin,
+  error,
 }: DeviceAuthBodyProps) {
   if (deviceResponse === undefined) {
     return (
@@ -42,6 +45,7 @@ function DeviceAuthBody({
           And enter this code:
         </Text>
         <Text style={styles.codeText}>{deviceResponse.user_code}</Text>
+        {error && <Text style={styles.errorText}>{error}</Text>}
       </>
     );
   }
@@ -61,10 +65,31 @@ export default function DeviceAuth({
 
   const { afterLogin } = useContext(TokenContext);
 
+  const doLogin = async () => {
+    const permissions = await getPermissions();
+    if (!permissions) {
+      return;
+    }
+
+    setIsLoading(true);
+    setError(undefined);
+
+    const response = await fetchDeviceCode();
+    if (response.isError) {
+      onError(response.error);
+    } else {
+      setDeviceResponse(response);
+      pollForToken(Date.now(), response);
+    }
+
+    setIsLoading(false);
+  };
+
   const onError = (error: string) => {
     setDeviceResponse(undefined);
     console.log(error);
     setError(error);
+    doLogin();
   };
 
   const pollForToken = async (
@@ -77,7 +102,7 @@ export default function DeviceAuth({
 
     if (Date.now() - firstPoll > POLL_AUTH_TIMEOUT) {
       setError('Timed out waiting for login');
-      setDeviceResponse(undefined);
+      setTimeout(doLogin, 2000);
       return;
     }
 
@@ -103,35 +128,14 @@ export default function DeviceAuth({
     }
   };
 
-  const doLogin = async () => {
-    const permissions = await getPermissions();
-    if (!permissions) {
-      return;
-    }
-
-    setIsLoading(true);
-    setError(undefined);
-    setDeviceResponse(undefined);
-
-    const response = await fetchDeviceCode();
-    if (response.isError) {
-      onError(response.error);
-    } else {
-      setDeviceResponse(response);
-      pollForToken(Date.now(), response);
-    }
-
-    setIsLoading(false);
-  };
-
   return (
     <View style={{ padding: 16, height: '33%', alignItems: 'center' }}>
       <DeviceAuthBody
         isLoading={isLoading}
         doLogin={doLogin}
+        error={error}
         deviceResponse={deviceResponse}
       />
-      <Text style={styles.errorText}>{error}</Text>
     </View>
   );
 }

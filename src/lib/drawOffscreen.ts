@@ -125,7 +125,6 @@ export default function drawOffscreen(
     }),
   );
 
-  log('fonts are', fonts);
   const paint = Skia.Paint();
 
   // white background

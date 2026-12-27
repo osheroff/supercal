@@ -13,13 +13,12 @@ export default function Welcome({ children }: WelcomeProps) {
   return (
     <View style={s.welcomeContainer}>
       <View style={s.header}>
-        <Image source={require('../assets/icon.png')} />
         <Text style={s.headerText}>Welcome to SuperCal!</Text>
       </View>
 
       <View style={s.paragraph}>
         <Image source={require('../assets/welcome_1.png')} />
-        <Text style={s.paragraphText}>
+        <Text style={[s.paragraphText, { marginLeft: 20 }]}>
           <SuperCal /> is a highly opinionated calendar plugin for your
           SuperNote. It generates a cross-linked note file for your daily
           events, with notes and to-dos that follow you through your day's

@@ -687,13 +687,6 @@ main() {
 
     build_react_native_bundle "$project_root" "$PACKAGE_NAME" "$gen_dir"
 
-    # Run-loop bundle, evaluated natively in a JavaScriptSandbox (see LockScreenBridgeModule.kt)
-    write_color_output "Bundling runloop.js..." "Blue"
-    (cd "$project_root" && CI=1 npx react-native bundle --entry-file runloop.js \
-        --bundle-output "$gen_dir/runloop.bundle" --platform android \
-        --dev false --minify true) && \
-        write_color_output "Bundle generated: $gen_dir/runloop.bundle" "Green"
-
     local root_cfg="$project_root/PluginConfig.json"
     if [[ -f "$root_cfg" ]]; then
         write_color_output "Detected root directory PluginConfig.json file already exists, skipping generation step" "Yellow"

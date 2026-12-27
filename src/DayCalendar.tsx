@@ -1,8 +1,9 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { Image, LayoutChangeEvent, Text, View } from 'react-native';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Button, Image, LayoutChangeEvent, Text, View } from 'react-native';
 
 import { CalendarStoreContext, eventsHash } from './lib/calendarStore';
 import drawOffscreen, { fitEventsToScreen } from './lib/drawOffscreen';
+import { renderNotebook } from './lib/notebook';
 import { log } from './lib/util';
 
 export type DayCalendarProps = {};
@@ -40,6 +41,12 @@ export function DayCalendar({}: DayCalendarProps): React.JSX.Element {
     }
   }, [byDay, width, height]);
 
+  const render = useCallback(() => {
+    if (days !== undefined) {
+      renderNotebook(days);
+    }
+  }, [days]);
+
   if (loading) {
     return (
       <Text
@@ -57,6 +64,9 @@ export function DayCalendar({}: DayCalendarProps): React.JSX.Element {
   return (
     <View style={{ width: '100%', height: '100%' }} onLayout={onLayout}>
       {uri && <Image source={{ uri }} style={{ width, height }} />}
+      <View style={{ position: 'absolute', bottom: 100, left: 100 }}>
+        <Button onPress={render} title="Render"></Button>
+      </View>
     </View>
   );
 }

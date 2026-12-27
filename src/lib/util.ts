@@ -1,9 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PluginManager } from 'sn-plugin-lib';
 
 export let ConsoleBuffer: string[] = [];
 
 export function log(message?: any, ...optionalParams: any[]) {
-  console.log(`sn_calendar_homescreen ${message}`, ...optionalParams);
+  console.log(`supercal.debug ${message}`, ...optionalParams);
   ConsoleBuffer.push(message);
 
   for (const p of optionalParams) {
@@ -88,4 +89,14 @@ export class APIResponse<T = any> {
   hasResult(): this is APIResponse<T> & { result: T } {
     return this.success && this.result !== null;
   }
+}
+export async function getStorage<T>(key: string) {
+  const json = await AsyncStorage.getItem(`sn-calendars.${key}`);
+  if (json === null) return undefined;
+
+  return JSON.parse(json) as T;
+}
+
+export async function setStorage(key: string, obj: any) {
+  await AsyncStorage.setItem(`sn-calendars.${key}`, JSON.stringify(obj));
 }

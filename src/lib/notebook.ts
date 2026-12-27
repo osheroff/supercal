@@ -124,7 +124,7 @@ async function createHeaderElement(
   return element;
 }
 
-async function renderStaticElements(
+async function createStaticElements(
   notebook: Notebook,
   day: CalendarDay,
   page: 0,
@@ -161,9 +161,18 @@ async function renderStaticElements(
   return res.result;
 }
 
-async function findDayPage(notebook: Notebook, day: CalendarDay) {
+async function findDayPage(
+  notebook: Notebook,
+  day: CalendarDay,
+): Promise<number | null> {
   const keywords = await getKeyWords(notebook);
   log('keywords', keywords);
+
+  return (
+    keywords.find(keyword => {
+      keyword.keyword == day[0].start.date;
+    })?.page ?? null
+  );
 }
 
 async function createDayPage(notebook: Notebook, day: CalendarDay) {
@@ -179,8 +188,15 @@ async function createDayPage(notebook: Notebook, day: CalendarDay) {
   });
 
   assertResult(res, 'insertNotePage');
+  await createStaticElements(notebook, day, pageNumber);
 
-  await renderStaticElements(notebook, day, pageNumber);
+  assertResult(
+    await SupernoteAPI.insertKeyWord(
+      notebook.path,
+      pageNumber,
+      day[0].start.date,
+    ),
+  );
 
   return pageNumber;
 }

@@ -42,6 +42,12 @@ export default {
     path: string,
   ) => Promise<APIResponse<number>>,
 
+  insertKeyWord: PluginFileAPI.insertKeyWord as (
+    notePath: string,
+    page: number,
+    keyword: string,
+  ) => Promise<APIResponse<boolean>>,
+
   getKeyWords: PluginFileAPI.getKeyWords as (
     path: string,
     pages: number[],

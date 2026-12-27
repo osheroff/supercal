@@ -10,7 +10,7 @@ export type Calendar = {
 };
 
 export type CalendarDay = {
-  dateStr: string;
+  date: Date;
   events: Event[];
 };
 

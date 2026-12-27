@@ -18,7 +18,7 @@ export type Event = {
   start: EventDate;
   end: EventDate;
   startTimestamp?: number;
-  startDate?: string;
+  startDate?: Date;
   atendees: EventPerson[];
 };
 

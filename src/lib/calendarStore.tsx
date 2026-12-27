@@ -78,11 +78,11 @@ function processEventList(events: Event[]) {
     if (e.start.dateTime) {
       const date = Date.parse(e.start.dateTime);
       newEvent.startTimestamp = date;
-      newEvent.startDate = new Date(date).toDateString();
+      newEvent.startDate = new Date(date);
     } else if (e.start.date) {
       const date = new Date(e.start.date);
       newEvent.startTimestamp = date.getTime();
-      newEvent.startDate = date.toDateString();
+      newEvent.startDate = date;
     }
     return newEvent;
   });
@@ -117,15 +117,15 @@ export function groupEventsByDay(eventList: Event[]) {
 
     if (day == undefined) {
       day = {
-        dateStr: e.start.date,
+        date: e.startDate,
         events: [e],
       };
-    } else if (day.dateStr == e.startDate) {
+    } else if (day.date == e.startDate) {
       day.events.push(e);
     } else {
       days.push(day);
       day = {
-        dateStr: e.start.date,
+        date: e.startDate,
         events: [e],
       };
     }

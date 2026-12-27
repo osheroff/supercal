@@ -1,12 +1,14 @@
 import RNFS from 'react-native-fs';
 import { Element, PluginCommAPI, PluginFileAPI, TextBox } from 'sn-plugin-lib';
 
+import { format } from 'date-fns';
 import { CalendarDay } from '../model/Calendar';
 import { getDimensions } from './dimensions';
 import SupernoteAPI, { CreateNoteMode, KeyWord } from './supernoteAPI';
 import { installDayTemplate } from './templates';
 import { APIResponse, log } from './util';
 
+const KEYWORD_DATE_FORMAT = 'yyyy-MM-dd';
 const TYPE_TEXT = 500;
 
 enum TextAlign {
@@ -128,8 +130,9 @@ async function createStaticElements(
     throw new Error('no dimensions!');
   }
   const elements: Element[] = [];
+  const dateString = format(day.date, 'PPPP');
   elements.push(
-    await createHeaderElement(day.dateStr, {
+    await createHeaderElement(dateString, {
       top: 80,
       fontSize: 68,
     }),
@@ -164,7 +167,7 @@ async function findDayPage(
 
   return (
     keywords.find(keyword => {
-      keyword.keyword == day.dateStr;
+      keyword.keyword == format(day.date, KEYWORD_DATE_FORMAT);
     })?.page ?? null
   );
 }
@@ -185,7 +188,11 @@ async function createDayPage(notebook: Notebook, day: CalendarDay) {
   await createStaticElements(notebook, day, pageNumber);
 
   assertResult(
-    await SupernoteAPI.insertKeyWord(notebook.path, pageNumber, day.dateStr),
+    await SupernoteAPI.insertKeyWord(
+      notebook.path,
+      pageNumber,
+      format(day.date, KEYWORD_DATE_FORMAT),
+    ),
   );
 
   return pageNumber;
@@ -218,7 +225,7 @@ export async function renderNotebook(
     const notebook = await ensureNotebook(NOTEBOOK);
     await createDayPage(notebook, days[0]);
 
-    assertResult(await SupernoteAPI.openFile(notebook.path));
+    assertResult(await SupernoteAPI.openFile(notebook.path, 0));
 
     return notebook;
   } catch (err) {

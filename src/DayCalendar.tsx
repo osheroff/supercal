@@ -10,6 +10,8 @@ export type DayCalendarProps = {};
 
 export function DayCalendar({}: DayCalendarProps): React.JSX.Element {
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
+  const [rendering, setIsRendering] = useState(false);
+
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     setSize({ width, height });
@@ -32,12 +34,14 @@ export function DayCalendar({}: DayCalendarProps): React.JSX.Element {
     const newHash = eventsHash(byDay);
 
     if (hash != newHash) {
+      setIsRendering(true);
       const i = drawOffscreen(byDay ?? [], width, height);
       const base64 = i?.encodeToBase64();
       if (base64) {
         setUri(`data:image/png;base64,${base64}`);
       }
       setHash(hash);
+      setIsRendering(false);
     }
   }, [byDay, width, height]);
 
@@ -47,7 +51,7 @@ export function DayCalendar({}: DayCalendarProps): React.JSX.Element {
     }
   }, [days]);
 
-  if (loading) {
+  if (loading || rendering) {
     return (
       <Text
         style={{

@@ -49,8 +49,8 @@ export default {
   ) => Promise<APIResponse<boolean>>,
 
   getKeyWords: PluginFileAPI.getKeyWords as (
-    path: string,
-    pages: number[],
+    notePath: string,
+    pageList: number[],
   ) => Promise<APIResponse<KeyWord[]>>,
 
   insertNotePage: PluginFileAPI.insertNotePage as (
@@ -59,5 +59,6 @@ export default {
 
   openFile: PluginFileAPI.openFile as (
     path: string,
+    page: number,
   ) => Promise<APIResponse<boolean>>,
 };

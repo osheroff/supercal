@@ -1,7 +1,7 @@
 import { matchFont, SkFont, Skia } from '@shopify/react-native-skia';
 import { format } from 'date-fns';
+import { CalendarDay } from '../model/Calendar';
 import { formatEventLength } from '../model/Event';
-import { CalendarDay } from './calendarStore';
 import { log } from './util';
 
 type FontClass = {
@@ -74,8 +74,8 @@ export function fitEventsToScreen(
   let totalHeight = 40;
 
   return days
-    .map(day =>
-      day.filter((event, index) => {
+    .map(day => {
+      const fittedEvents = day.events.filter((event, index) => {
         let height = 20;
         if (index == 0) height += dayHeight;
         if (event.end.date) {
@@ -85,9 +85,10 @@ export function fitEventsToScreen(
         }
         totalHeight += height;
         return totalHeight < pageHeight;
-      }),
-    )
-    .filter(d => d.length > 0);
+      });
+      return { ...day, events: fittedEvents };
+    })
+    .filter(d => d.events.length > 0);
 }
 
 export default function drawOffscreen(
@@ -95,10 +96,9 @@ export default function drawOffscreen(
   width: number,
   height: number,
   padding?: number,
-  scale?: number,
+  scale = 1,
 ) {
   log('drawing offscreen', { width, height, padding });
-  scale = scale ?? 1;
   padding = (padding ?? 0) * scale;
 
   const surface = Skia.Surface.MakeOffscreen(width, height);
@@ -137,7 +137,7 @@ export default function drawOffscreen(
   let nextHeight = padding;
 
   days.forEach((day, index) => {
-    const e = day[0];
+    const e = day.events[0];
     const dt = new Date(e.startTimestamp ?? 0);
     const dayOfWeek = format(dt, 'EEEE').toUpperCase();
     const dayAndMonth = format(dt, 'd LLLL');
@@ -186,7 +186,7 @@ export default function drawOffscreen(
       paint,
     );
 
-    day.forEach((e, index) => {
+    day.events.forEach((e, index) => {
       const thisDt = new Date(e.startTimestamp ?? 0);
       let startTime: string;
       let length = '';
@@ -215,7 +215,7 @@ export default function drawOffscreen(
         drawText(length, fonts.eventDetails, 160 * scale);
       }
 
-      if (index < day.length - 1) {
+      if (index < day.events.length - 1) {
         paint.setColor(Skia.Color('#cccccc'));
         canvas.drawLine(paddingX, bumpY(30 * scale), width, bumpY(0), paint);
       }

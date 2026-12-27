@@ -1,7 +1,7 @@
 {
   "name": "SuperCal",
   "desc": "",
-  "iconPath": "",
+  "iconPath": "assets/icon.png",
   "versionName": "0.0.1",
   "versionCode": "1",
   "pluginID": "k6zmjfyy8nv8uja3",

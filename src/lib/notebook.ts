@@ -8,7 +8,6 @@ import SupernoteAPI, { CreateNoteMode, KeyWord } from './supernoteAPI';
 import { installDayTemplate } from './templates';
 import { APIResponse, log } from './util';
 
-const KEYWORD_DATE_FORMAT = 'yyyy-MM-dd';
 const TYPE_TEXT = 500;
 
 enum TextAlign {
@@ -32,6 +31,12 @@ function assertResult<T>(res: APIResponse<T>, name?: string): T {
     throw new Error(res.error?.message ?? `${name ?? ''} call failed`);
   }
   return res.result;
+}
+
+const KEYWORD_DATE_FORMAT = 'yyyy-MM-dd';
+
+function keywordForDate(date: Date) {
+  return '📅 ' + format(date, KEYWORD_DATE_FORMAT);
 }
 
 async function getPageCount(notebook: Notebook) {
@@ -167,7 +172,7 @@ async function findDayPage(
 
   return (
     keywords.find(keyword => {
-      keyword.keyword == format(day.date, KEYWORD_DATE_FORMAT);
+      keyword.keyword == keywordForDate(day.date);
     })?.page ?? null
   );
 }
@@ -191,7 +196,7 @@ async function createDayPage(notebook: Notebook, day: CalendarDay) {
     await SupernoteAPI.insertKeyWord(
       notebook.path,
       pageNumber,
-      format(day.date, KEYWORD_DATE_FORMAT),
+      keywordForDate(day.date),
     ),
   );
 

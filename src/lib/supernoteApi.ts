@@ -1,4 +1,4 @@
-import { PluginCommAPI, PluginFileAPI } from 'sn-plugin-lib';
+import { PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-lib';
 import { APIResponse } from './util';
 
 export type KeyWord = {
@@ -61,4 +61,8 @@ export default {
     path: string,
     page: number,
   ) => Promise<APIResponse<boolean>>,
+
+  saveCurrentNote: PluginNoteAPI.saveCurrentNote as () => Promise<
+    APIResponse<boolean>
+  >,
 };

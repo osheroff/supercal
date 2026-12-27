@@ -13,7 +13,7 @@ import { useTokenState } from './lib/oauth';
 import { log } from './lib/util';
 
 async function generateLockScreen(img: SkImage) {
-  const lockScreen = '/sdcard/MyStyle/test-capture-1.png';
+  const lockScreen = '/storage/emulated/0/MyStyle/test-capture-1.png';
   // const lockScreen = RNFS.ExternalStorageDirectoryPath + '/test-capture-1.png';
   log('writing to lockScreen', lockScreen);
 

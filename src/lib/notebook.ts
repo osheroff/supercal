@@ -16,7 +16,7 @@ enum TextAlign {
   Right = 2,
 }
 
-const NOTEBOOK = '/sdcard/Note/SuperCal.note';
+const NOTEBOOK = '/storage/emulated/0/Note/SuperCal.note';
 
 export type Notebook = {
   path: string;
@@ -210,9 +210,14 @@ export async function ensureNotebook(path: string): Promise<Notebook> {
   const fileExists = await RNFS.exists(path);
   let pageCount: number | undefined = undefined;
 
+  log('lastOpenedPath', lastOpenedPath);
+
   if (!fileExists) {
     await createFile(path);
     pageCount = 0;
+  } else if (lastOpenedPath == path) {
+    // todo: resolve symlinks or try to open it to match how the supernote expects?
+    assertResult(await SupernoteAPI.saveCurrentNote());
   }
 
   return {

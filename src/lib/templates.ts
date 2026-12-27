@@ -2,7 +2,7 @@ import { Image } from 'react-native';
 import RNFS from 'react-native-fs';
 import { log } from './util';
 
-const TEMPLATE_PATH = '/sdcard/MyStyle';
+const TEMPLATE_PATH = '/storage/emulated/0/MyStyle';
 const DAY_TEMPLATE = 'day_template.png';
 
 async function ensureTemplatePath() {

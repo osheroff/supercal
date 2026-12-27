@@ -1,13 +1,7 @@
 import RNFS from 'react-native-fs';
-import {
-  Element,
-  PluginCommAPI,
-  PluginFileAPI,
-  PluginNoteAPI,
-  TextBox,
-} from 'sn-plugin-lib';
+import { Element, PluginCommAPI, PluginFileAPI, TextBox } from 'sn-plugin-lib';
 
-import { CalendarDay } from './calendarStore';
+import { CalendarDay } from '../model/Calendar';
 import { getDimensions } from './dimensions';
 import SupernoteAPI, { CreateNoteMode, KeyWord } from './supernoteAPI';
 import { installDayTemplate } from './templates';
@@ -135,7 +129,7 @@ async function createStaticElements(
   }
   const elements: Element[] = [];
   elements.push(
-    await createHeaderElement(day[0].start.date, {
+    await createHeaderElement(day.dateStr, {
       top: 80,
       fontSize: 68,
     }),
@@ -170,7 +164,7 @@ async function findDayPage(
 
   return (
     keywords.find(keyword => {
-      keyword.keyword == day[0].start.date;
+      keyword.keyword == day.dateStr;
     })?.page ?? null
   );
 }
@@ -191,11 +185,7 @@ async function createDayPage(notebook: Notebook, day: CalendarDay) {
   await createStaticElements(notebook, day, pageNumber);
 
   assertResult(
-    await SupernoteAPI.insertKeyWord(
-      notebook.path,
-      pageNumber,
-      day[0].start.date,
-    ),
+    await SupernoteAPI.insertKeyWord(notebook.path, pageNumber, day.dateStr),
   );
 
   return pageNumber;

@@ -6,7 +6,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { Calendar } from '../model/Calendar';
+import { Calendar, CalendarDay } from '../model/Calendar';
 import type { Event } from '../model/Event';
 import { FetchFunction, TokenProps } from './oauth';
 import { generateHash, log } from './util';
@@ -24,8 +24,6 @@ export async function setStoredCalendars(calendars: Calendar[]) {
     JSON.stringify(calendars),
   );
 }
-
-export type CalendarDay = Event[];
 
 export type CalendarStoreContextProps = {
   refresh: () => void;
@@ -107,8 +105,8 @@ export async function fetchEvents(
 }
 
 export function groupEventsByDay(eventList: Event[]) {
-  let day: Event[] | undefined = undefined;
-  let days: Event[][] = [];
+  let day: CalendarDay | undefined = undefined;
+  let days: CalendarDay[] = [];
 
   const sortedEvents = [...eventList].sort((a, b) => {
     return (a.startTimestamp ?? -1) - (b.startTimestamp ?? -1);
@@ -118,12 +116,18 @@ export function groupEventsByDay(eventList: Event[]) {
     if (e.startDate === undefined) return;
 
     if (day == undefined) {
-      day = [e];
-    } else if (day[0].startDate == e.startDate) {
-      day.push(e);
+      day = {
+        dateStr: e.start.date,
+        events: [e],
+      };
+    } else if (day.dateStr == e.startDate) {
+      day.events.push(e);
     } else {
       days.push(day);
-      day = [e];
+      day = {
+        dateStr: e.start.date,
+        events: [e],
+      };
     }
   });
   if (day) days.push(day);
@@ -170,7 +174,7 @@ export function eventsHash(days: CalendarDay[]): number {
   let hashString = '';
 
   days.forEach(day => {
-    day.forEach(e => {
+    day.events.forEach(e => {
       const toHash = [e.summary, e.end.date, e.startTimestamp];
       hashString += toHash.map(c => (c ?? '').toString()).join(':');
     });

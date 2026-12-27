@@ -1,4 +1,5 @@
 import type { FetchFunction } from '../lib/oauth';
+import type { Event } from './Event';
 
 export type Calendar = {
   summary: string;
@@ -6,6 +7,11 @@ export type Calendar = {
   id: string;
   enabled: boolean;
   snEnabled: boolean;
+};
+
+export type CalendarDay = {
+  dateStr: string;
+  events: Event[];
 };
 
 export async function getCalendars(fetchWithRefresh: FetchFunction) {

@@ -1,5 +1,5 @@
 {
-  "name": "sn_calendar_homescreen",
+  "name": "supercal",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -51,7 +51,7 @@
     "type": "modules",
     "jsSrcsDir": "specs",
     "android": {
-      "javaPackageName": "com.sn_calendar_homescreen"
+      "javaPackageName": "com.supercal"
     }
   }
 }

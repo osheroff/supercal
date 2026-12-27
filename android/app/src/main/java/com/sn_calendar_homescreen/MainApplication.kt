@@ -1,4 +1,4 @@
-package com.sn_calendar_homescreen
+package com.supercal
 
 import android.app.Application
 import android.util.Log

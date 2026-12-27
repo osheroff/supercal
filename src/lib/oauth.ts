@@ -2,7 +2,7 @@ import { createContext, useCallback, useRef, useState } from 'react';
 import * as Keychain from 'react-native-keychain';
 import { log } from './util';
 
-const keychainOptions = { service: 'com.sn_calendar_homescreen' };
+const keychainOptions = { service: 'com.supercal' };
 
 export type FetchFunction = (
   input: string | URL | Request,

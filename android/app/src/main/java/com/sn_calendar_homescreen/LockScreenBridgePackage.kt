@@ -1,4 +1,4 @@
-package com.sn_calendar_homescreen
+package com.supercal
 
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule

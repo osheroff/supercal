@@ -1,4 +1,4 @@
-package com.sn_calendar_homescreen;
+package com.supercal;
 
 import com.ratta.supernote.pluginlib.PluginPackage;
 import android.content.Context
@@ -9,7 +9,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.ReactInstanceManager
-import com.sn_calendar_homescreen.NativeLockScreenBridgeSpec
+import com.supercal.NativeLockScreenBridgeSpec
 import kotlinx.coroutines.*
 import java.util.concurrent.Future
 

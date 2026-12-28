@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppState } from '../AppState';
+import { CalendarStoreContext } from './lib/calendarStore';
 import { TokenContext } from './lib/oauth';
 import GlobalStyles from './styles';
 
@@ -31,6 +32,7 @@ export default function AppSettings({
   setAppState,
 }: AppSettingsProps): React.JSX.Element {
   const { logout } = useContext(TokenContext);
+  const { refresh } = useContext(CalendarStoreContext);
 
   function doLogOut() {
     logout();
@@ -47,6 +49,7 @@ export default function AppSettings({
     <>
       <View style={styles.container}>
         <MenuItem title="Choose Calendars" onPress={chooseCalendars} />
+        <MenuItem title="Refresh Events" onPress={refresh} />
         <MenuItem title="Log Out" onPress={doLogOut} isLast={true} />
       </View>
       <Pressable onPress={onClose} style={styles.overlay} />

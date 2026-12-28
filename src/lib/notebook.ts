@@ -1,12 +1,14 @@
 import RNFS from 'react-native-fs';
 import { Element, PluginCommAPI, PluginFileAPI, TextBox } from 'sn-plugin-lib';
 
-import { format } from 'date-fns';
+import { format, parse, startOfDay } from 'date-fns';
 import { CalendarDay } from '../model/Calendar';
 import { getDimensions } from './dimensions';
 import SupernoteAPI, { CreateNoteMode, KeyWord } from './supernoteAPI';
 import { installDayTemplate } from './templates';
 import { APIResponse, log } from './util';
+
+const RENDER_AHEAD_DAYS = 5;
 
 const TYPE_TEXT = 500;
 
@@ -18,12 +20,18 @@ enum TextAlign {
 
 const NOTEBOOK = '/storage/emulated/0/Note/SuperCal.note';
 
+type DatePage = {
+  date: Date;
+  page: number;
+};
+
 export type Notebook = {
   path: string;
   lastOpenedPage: number | null;
   lastOpenedPath: string | null;
   pageCount?: number;
   keyWords?: KeyWord[];
+  datePages?: DatePage[];
 };
 
 function assertResult<T>(res: APIResponse<T>, name?: string): T {
@@ -37,6 +45,15 @@ const KEYWORD_DATE_FORMAT = 'yyyy-MM-dd';
 
 function keywordForDate(date: Date) {
   return '📅 ' + format(date, KEYWORD_DATE_FORMAT);
+}
+
+function dateFromKeyword(keyword: string) {
+  const matches = keyword.match(/📅 (\d+\-\d+-\d+)/);
+  if (matches == null) {
+    return null;
+  }
+
+  return startOfDay(parse(matches[1], 'yyyy-MM-dd', new Date()));
 }
 
 async function getPageCount(notebook: Notebook) {
@@ -55,7 +72,6 @@ async function getKeyWords(notebook: Notebook) {
       notebook.keyWords = [];
     } else {
       const allPages = [...Array(pageCount).keys()];
-      log('allPages', allPages);
       const res = await SupernoteAPI.getKeyWords(notebook.path, allPages);
       notebook.keyWords = assertResult(res, 'getKeyWords');
     }
@@ -128,7 +144,7 @@ async function createHeaderElement(
 async function createStaticElements(
   notebook: Notebook,
   day: CalendarDay,
-  page: 0,
+  page: number,
 ) {
   const dimensions = await getDimensions(true);
   if (!dimensions) {
@@ -179,28 +195,61 @@ async function findDayPage(
 
 async function createDayPage(notebook: Notebook, day: CalendarDay) {
   const template = await installDayTemplate();
+  const datePages = notebook.datePages ?? [];
 
-  const exists = false; // findPageForDay
-  const pageNumber = 0; // findNextPageInsert
+  const insertAfterIndex = datePages.findIndex(p => p.date < day.date);
+
+  const insertAfterPage =
+    insertAfterIndex >= 0 ? datePages[insertAfterIndex] : undefined;
+
+  const page = insertAfterPage ? insertAfterPage.page + 1 : 0;
 
   const res = await SupernoteAPI.insertNotePage({
     notePath: notebook.path,
-    page: pageNumber,
+    page,
     template,
   });
 
   assertResult(res, 'insertNotePage');
-  await createStaticElements(notebook, day, pageNumber);
+  await createStaticElements(notebook, day, page);
 
   assertResult(
     await SupernoteAPI.insertKeyWord(
       notebook.path,
-      pageNumber,
+      page,
       keywordForDate(day.date),
     ),
   );
 
-  return pageNumber;
+  notebook.datePages?.splice(insertAfterIndex, 0, { date: day.date, page });
+
+  return page;
+}
+
+async function renderDays(notebook: Notebook, days: CalendarDay[]) {
+  const keywords = await getKeyWords(notebook);
+  log('keywords', keywords);
+
+  notebook.datePages = keywords
+    .map(k => {
+      const date = dateFromKeyword(k.keyword);
+      if (!date) {
+        return null;
+      }
+      return { date, page: k.page };
+    })
+    .filter(p => p != null);
+
+  for (const day of days) {
+    const existingPage = notebook.datePages?.find(
+      p => p.date.getTime() == day.date.getTime(),
+    );
+    if (existingPage) {
+      log(`found page for ${day.date} on page ${existingPage}`);
+    } else {
+      await createDayPage(notebook, day);
+    }
+  }
 }
 
 export async function ensureNotebook(path: string): Promise<Notebook> {
@@ -233,7 +282,8 @@ export async function renderNotebook(
 ): Promise<Notebook | undefined> {
   try {
     const notebook = await ensureNotebook(NOTEBOOK);
-    await createDayPage(notebook, days[0]);
+
+    await renderDays(notebook, days.slice(0, RENDER_AHEAD_DAYS));
 
     assertResult(await SupernoteAPI.openFile(notebook.path, 0));
 

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { parse, parseISO, startOfDay } from 'date-fns';
 import {
   createContext,
   useCallback,
@@ -75,14 +76,17 @@ async function fetchCalendarEntries(calendar: Calendar, fetchWithRefresh: any) {
 function processEventList(events: Event[]) {
   return events.map(e => {
     let newEvent = { ...e };
+    let datetime: Date | undefined = undefined;
+
     if (e.start.dateTime) {
-      const date = Date.parse(e.start.dateTime);
-      newEvent.startTimestamp = date;
-      newEvent.startDate = new Date(date);
+      datetime = parseISO(e.start.dateTime);
     } else if (e.start.date) {
-      const date = new Date(e.start.date);
-      newEvent.startTimestamp = date.getTime();
-      newEvent.startDate = date;
+      datetime = parse(e.start.date, 'yyyy-MM-dd', new Date());
+    }
+
+    if (datetime) {
+      newEvent.startTimestamp = datetime.getTime();
+      newEvent.startDate = startOfDay(datetime);
     }
     return newEvent;
   });
@@ -120,7 +124,7 @@ export function groupEventsByDay(eventList: Event[]) {
         date: e.startDate,
         events: [e],
       };
-    } else if (day.date == e.startDate) {
+    } else if (day.date.getTime() == e.startDate.getTime()) {
       day.events.push(e);
     } else {
       days.push(day);

@@ -3,9 +3,10 @@ import { Element, PluginCommAPI, PluginFileAPI, TextBox } from 'sn-plugin-lib';
 
 import { format, parse, startOfDay } from 'date-fns';
 import { CalendarDay } from '../model/Calendar';
+import { eventStartAndEnd } from '../model/Event';
 import { getDimensions } from './dimensions';
+import { installDayTemplate, installFonts } from './staticFiles';
 import SupernoteAPI, { CreateNoteMode, KeyWord } from './supernoteAPI';
-import { installDayTemplate } from './templates';
 import { APIResponse, log } from './util';
 
 const RENDER_AHEAD_DAYS = 5;
@@ -79,6 +80,27 @@ async function getKeyWords(notebook: Notebook) {
   return notebook.keyWords;
 }
 
+async function getDatePages(notebook: Notebook) {
+  if (notebook.datePages !== undefined) {
+    return notebook.datePages;
+  }
+
+  const keywords = await getKeyWords(notebook);
+
+  const datePages = keywords
+    .map(k => {
+      const date = dateFromKeyword(k.keyword);
+      if (!date) {
+        return null;
+      }
+      return { date, page: k.page };
+    })
+    .filter(p => p != null);
+
+  notebook.datePages = datePages;
+  return datePages;
+}
+
 async function blankTemplate() {
   const templates = await PluginCommAPI.getNoteSystemTemplates();
 
@@ -100,22 +122,11 @@ async function createFile(path: string) {
   assertResult(res, 'createFile');
 }
 
-async function createTextElement() {
-  const createRes = (await PluginCommAPI.createElement(
-    TYPE_TEXT,
-  )) as APIResponse<Element>;
-  if (!createRes.success || !createRes.result) {
-    throw new Error(createRes.error?.message ?? 'createElement call failed');
-  }
-
-  return createRes.result;
-}
-
 async function createHeaderElement(
   value: string,
   props: Partial<TextBox> & { top: number; fontSize: number },
 ) {
-  const element = await createTextElement();
+  const element = assertResult(await SupernoteAPI.createElement(TYPE_TEXT));
   const dimensions = await getDimensions(true);
 
   if (dimensions == undefined) throw new Error('no dimensions!');
@@ -136,6 +147,33 @@ async function createHeaderElement(
     textEditable: 0,
     textFrameStyle: 0,
     textFrameWidthType: 0,
+    ...props,
+  };
+  return element;
+}
+
+async function createEventElement(
+  value: string,
+  props: Partial<TextBox> & { top: number; left: number; fontSize: number },
+) {
+  const element = assertResult(await SupernoteAPI.createElement(TYPE_TEXT));
+
+  element.textBox = {
+    fontPath: null,
+    textRect: {
+      left: props.left,
+      right: props.left + value.length * props.fontSize,
+      top: props.top,
+      bottom: props.top + props.fontSize,
+    },
+    textAlign: TextAlign.Left,
+    textBold: 0,
+    textItalics: 0,
+    textContentFull: value,
+    textDigestData: null,
+    textEditable: 0,
+    textFrameStyle: 0,
+    textFrameWidthType: 1,
     ...props,
   };
   return element;
@@ -166,43 +204,58 @@ async function createStaticElements(
     }),
   );
 
-  const res = (await PluginFileAPI.insertElements(
-    notebook.path,
-    page,
-    elements,
-  )) as APIResponse<boolean>;
-
-  if (!res.success) {
-    throw new Error(res.error?.message ?? 'insertElements call failed');
-  }
-
-  return res.result;
+  const res = await SupernoteAPI.insertElements(notebook.path, page, elements);
+  assertResult(res);
 }
 
-async function findDayPage(
+async function createEventElements(
   notebook: Notebook,
   day: CalendarDay,
-): Promise<number | null> {
-  const keywords = await getKeyWords(notebook);
-  log('keywords', keywords);
+  page: number,
+) {
+  const fontMap = await installFonts();
 
-  return (
-    keywords.find(keyword => {
-      keyword.keyword == keywordForDate(day.date);
-    })?.page ?? null
-  );
+  let yOffset = 182;
+  let fontSize = 36;
+
+  const targetElements: Element[] = [];
+  for (const e of day.events) {
+    const timeString = eventStartAndEnd(e);
+
+    const el1 = await createEventElement(timeString, {
+      top: yOffset,
+      left: 120,
+      fontSize,
+      fontPath: fontMap['roboto'],
+    });
+
+    const el2 = await createEventElement(e.summary, {
+      top: yOffset,
+      left: 440,
+      fontSize,
+    });
+
+    targetElements.push(el1);
+    targetElements.push(el2);
+
+    yOffset += 60;
+  }
+
+  await SupernoteAPI.insertElements(notebook.path, page, targetElements);
 }
 
 async function createDayPage(notebook: Notebook, day: CalendarDay) {
   const template = await installDayTemplate();
   const datePages = notebook.datePages ?? [];
 
-  const insertAfterIndex = datePages.findIndex(p => p.date < day.date);
-
-  const insertAfterPage =
-    insertAfterIndex >= 0 ? datePages[insertAfterIndex] : undefined;
-
-  const page = insertAfterPage ? insertAfterPage.page + 1 : 0;
+  let page = 1;
+  let targetIndex = datePages.length;
+  for (; targetIndex > 0; targetIndex--) {
+    if (day.date > datePages[targetIndex - 1].date) {
+      page = datePages[targetIndex - 1].page + 1;
+      break;
+    }
+  }
 
   const res = await SupernoteAPI.insertNotePage({
     notePath: notebook.path,
@@ -221,34 +274,26 @@ async function createDayPage(notebook: Notebook, day: CalendarDay) {
     ),
   );
 
-  notebook.datePages?.splice(insertAfterIndex, 0, { date: day.date, page });
+  notebook.datePages?.splice(page, 0, { date: day.date, page });
+
+  await createEventElements(notebook, day, page);
 
   return page;
 }
 
-async function renderDays(notebook: Notebook, days: CalendarDay[]) {
-  const keywords = await getKeyWords(notebook);
-  log('keywords', keywords);
+async function renderDay(notebook: Notebook, day: CalendarDay) {
+  const datePages = await getDatePages(notebook);
 
-  notebook.datePages = keywords
-    .map(k => {
-      const date = dateFromKeyword(k.keyword);
-      if (!date) {
-        return null;
-      }
-      return { date, page: k.page };
-    })
-    .filter(p => p != null);
+  const existingPage = datePages.find(
+    p => p.date.getTime() == day.date.getTime(),
+  );
 
-  for (const day of days) {
-    const existingPage = notebook.datePages?.find(
-      p => p.date.getTime() == day.date.getTime(),
-    );
-    if (existingPage) {
-      log(`found page for ${day.date} on page ${existingPage}`);
-    } else {
-      await createDayPage(notebook, day);
-    }
+  if (existingPage) {
+    log(`found page for ${day.date} on page ${existingPage}`);
+    return existingPage.page;
+  } else {
+    log(`creating page for ${day.date}`);
+    return await createDayPage(notebook, day);
   }
 }
 
@@ -277,15 +322,13 @@ export async function ensureNotebook(path: string): Promise<Notebook> {
   };
 }
 
-export async function renderNotebook(
-  days: CalendarDay[],
-): Promise<Notebook | undefined> {
+export async function jumpToDay(day: CalendarDay) {
   try {
     const notebook = await ensureNotebook(NOTEBOOK);
 
-    await renderDays(notebook, days.slice(0, RENDER_AHEAD_DAYS));
+    const page = await renderDay(notebook, day);
 
-    assertResult(await SupernoteAPI.openFile(notebook.path, 0));
+    assertResult(await SupernoteAPI.openFile(notebook.path, page));
 
     return notebook;
   } catch (err) {

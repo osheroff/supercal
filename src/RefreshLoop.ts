@@ -63,7 +63,7 @@ async function refreshLockScreen() {
   }
   eventHash = hash;
 
-  const img = drawOffscreen(
+  const [img] = drawOffscreen(
     byDay,
     dimensions.width,
     dimensions.height,

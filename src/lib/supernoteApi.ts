@@ -1,4 +1,9 @@
-import { PluginCommAPI, PluginFileAPI, PluginNoteAPI } from 'sn-plugin-lib';
+import {
+  Element,
+  PluginCommAPI,
+  PluginFileAPI,
+  PluginNoteAPI,
+} from 'sn-plugin-lib';
 import { APIResponse } from './util';
 
 export type KeyWord = {
@@ -34,6 +39,10 @@ export default {
     APIResponse<number>
   >,
 
+  createElement: PluginCommAPI.createElement as (
+    type: number,
+  ) => Promise<APIResponse<Element>>,
+
   createNote: PluginFileAPI.createNote as (
     params: CreateNoteParams,
   ) => Promise<APIResponse<boolean>>,
@@ -41,6 +50,12 @@ export default {
   getNoteTotalPageNum: PluginFileAPI.getNoteTotalPageNum as (
     path: string,
   ) => Promise<APIResponse<number>>,
+
+  insertElements: PluginFileAPI.insertElements as (
+    notePath: string,
+    page: number,
+    elements: Element[],
+  ) => Promise<APIResponse<boolean>>,
 
   insertKeyWord: PluginFileAPI.insertKeyWord as (
     notePath: string,

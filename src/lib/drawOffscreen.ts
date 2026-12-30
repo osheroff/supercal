@@ -1,7 +1,8 @@
-import { matchFont, SkFont, Skia } from '@shopify/react-native-skia';
+import { matchFont, SkFont, Skia, SkImage } from '@shopify/react-native-skia';
 import { format } from 'date-fns';
+
 import { CalendarDay } from '../model/Calendar';
-import { formatEventLength } from '../model/Event';
+import { Event, eventStartAndLength } from '../model/Event';
 import { log } from './util';
 
 type FontClass = {
@@ -11,6 +12,17 @@ type FontClass = {
   marginTop: number;
   marginBottom: number;
   font?: SkFont;
+};
+
+export type Link = {
+  day: CalendarDay;
+  event?: Event;
+  rect: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
 };
 
 const fontFamily = 'Helvetica';
@@ -27,7 +39,7 @@ const s: Record<string, FontClass> = {
     fontSize: 32,
     color: '#000000',
     marginTop: 15,
-    marginBottom: 8,
+    marginBottom: 0,
   },
   eventTime: {
     fontFamily: 'monospace',
@@ -67,7 +79,7 @@ export function fitEventsToScreen(
     pageHeight /= scale;
   }
 
-  const dayHeight = calcHeight(s.dayOfWeek) + calcHeight(s.dateHeader) + 40;
+  const dayHeight = calcHeight(s.dayOfWeek) + calcHeight(s.dateHeader) + 20;
   const eventHeight = calcHeight(s.eventTime) + calcHeight(s.eventDetails);
   const allDayHeight = calcHeight(s.eventTime);
 
@@ -97,7 +109,8 @@ export default function drawOffscreen(
   height: number,
   padding?: number,
   scale = 1,
-) {
+): [SkImage | undefined, Link[] | undefined] {
+  const links: Link[] = [];
   log('drawing offscreen', { width, height, padding });
   padding = (padding ?? 0) * scale;
 
@@ -107,7 +120,7 @@ export default function drawOffscreen(
 
   if (canvas === undefined) {
     log("couldn't get canvas!");
-    return;
+    return [undefined, undefined];
   }
 
   const fonts = Object.fromEntries(
@@ -147,27 +160,54 @@ export default function drawOffscreen(
       return nextHeight;
     };
 
+    type DrawTextProps = {
+      x?: number;
+      saveY?: boolean;
+      underline?: boolean;
+    };
+
     const drawText = (
       text: string,
       font: FontClass,
-      x?: number,
-      saveY?: boolean,
+      { x, saveY, underline }: DrawTextProps = {},
     ) => {
       if (!font.font) {
         return;
       }
+      const x0 = x ?? paddingX;
       const savedY = nextHeight;
       paint.setColor(Skia.Color(font.color));
       canvas.drawText(
         text,
-        x ?? paddingX,
+        x0,
         bumpY(font.marginTop ?? 0, font.fontSize),
         paint,
         font.font,
       );
 
+      const rect = font.font.measureText(text, paint);
+      if (underline) {
+        paint.setColor(Skia.Color('#666666'));
+        canvas.drawLine(
+          x0,
+          nextHeight + 3,
+          x0 + rect.width,
+          nextHeight + 3,
+          paint,
+        );
+      }
+
+      const height = nextHeight - savedY;
+
       bumpY(font.marginBottom ?? 0);
       if (saveY) nextHeight = savedY;
+
+      return {
+        left: x0,
+        top: savedY + (font.marginTop ?? 0),
+        width: rect.width + 5,
+        height: height - 10,
+      };
     };
 
     if (index > 0) {
@@ -175,44 +215,46 @@ export default function drawOffscreen(
     }
 
     drawText(dayOfWeek, fonts.dayOfWeek);
-    drawText(dayAndMonth, fonts.dateHeader);
+    const rect = drawText(dayAndMonth, fonts.dateHeader, { underline: true });
+
+    if (rect) {
+      links.push({
+        day,
+        rect,
+      });
+    }
 
     paint.setColor(Skia.Color('#666666'));
-    canvas.drawLine(
-      paddingX,
-      bumpY(s.dateHeader.marginBottom),
-      width,
-      nextHeight,
-      paint,
-    );
+    if (0 || false) {
+      canvas.drawLine(
+        paddingX,
+        bumpY(s.dateHeader.marginBottom),
+        width,
+        nextHeight,
+        paint,
+      );
+    }
 
     day.events.forEach((e, index) => {
-      const thisDt = new Date(e.startTimestamp ?? 0);
-      let startTime: string;
-      let length = '';
-
-      if (e.end.date) {
-        startTime = 'All Day';
-      } else {
-        startTime = format(thisDt, 'HH:mm');
-        if (e.end.dateTime && e.startTimestamp) {
-          const lengthSeconds =
-            (Date.parse(e.end.dateTime) - e.startTimestamp) / 1000;
-          length = formatEventLength(lengthSeconds);
-        }
-      }
+      const [startTime, length] = eventStartAndLength(e);
 
       if (index == 0) {
-        bumpY(20 * scale);
+        bumpY(10 * scale);
       }
 
-      drawText(startTime, fonts.eventTime, paddingX, true);
-      drawText(e.summary, fonts.eventSummary, 160 * scale);
+      drawText(startTime, fonts.eventTime, { x: paddingX, saveY: true });
+      const rect = drawText(e.summary, fonts.eventSummary, {
+        x: 160 * scale,
+        underline: true,
+      });
 
+      if (rect) {
+        links.push({ day, rect, event: e });
+      }
       if (length) {
         paint.setColor(Skia.Color('#666666'));
 
-        drawText(length, fonts.eventDetails, 160 * scale);
+        drawText(length, fonts.eventDetails, { x: 160 * scale });
       }
 
       if (index < day.events.length - 1) {
@@ -224,5 +266,5 @@ export default function drawOffscreen(
 
   surface?.flush();
   const img = surface?.makeImageSnapshot();
-  return img;
+  return [img, links];
 }
